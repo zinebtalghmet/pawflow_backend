@@ -19,14 +19,14 @@ class AppointmentService
 
     public function getByAnimal(int $animalId): Collection
     {
-        return Appointment::where('id_animal', $animalId)
+        return Appointment::where('animal_id', $animalId)
             ->with(['veterinarian', 'triageAssessment', 'medicalRecord'])
             ->get();
     }
 
     public function getByVeterinarian(int $veterinarianId): Collection
     {
-        return Appointment::where('id_veterinarian', $veterinarianId)
+        return Appointment::where('veterinarian_id', $veterinarianId)
             ->with(['animal', 'triageAssessment', 'medicalRecord'])
             ->get();
     }

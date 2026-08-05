@@ -19,7 +19,7 @@ class AnimalService
 
     public function getByOwner(int $userId): Collection
     {
-        return Animal::where('id_user', $userId)
+        return Animal::where('user_id', $userId)
             ->with(['vaccinations', 'appointments'])
             ->get();
     }

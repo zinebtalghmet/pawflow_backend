@@ -3,23 +3,50 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
+/**
+ * Demande de rendez-vous (US-10).
+ *
+ * Le propriétaire ne choisit ni le vétérinaire ni le créneau : ceux-ci sont
+ * attribués après l'analyse IA (US-12). Il ne fournit que l'animal, le motif
+ * et éventuellement une préférence de date.
+ */
 class StoreAppointmentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', \App\Models\Appointment::class) ?? false;
     }
 
     public function rules(): array
     {
         return [
-            'id_animal' => 'required|exists:animals,id',
-            'id_veterinarian' => 'required|exists:users,id',
-            'appointment_date' => 'required|date|after_or_equal:today',
-            'appointment_time' => 'required|date_format:H:i',
-            'duration' => 'required|integer|min:15|max:180',
-            'reason' => 'nullable|string',
+            'animal_id' => [
+                'required',
+                // L'animal doit appartenir au demandeur (§7).
+                Rule::exists('animals', 'id')->where('user_id', $this->user()?->id),
+            ],
+            // Le motif alimente l'analyse IA : il ne peut pas être vide.
+            'reason' => ['required', 'string', 'min:10', 'max:2000'],
+            'preferred_date' => ['nullable', 'date', 'after_or_equal:today'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'animal_id' => 'animal',
+            'reason' => 'motif de consultation',
+            'preferred_date' => 'date souhaitée',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'animal_id.exists' => "Cet animal ne fait pas partie de vos animaux.",
+            'reason.min' => 'Merci de décrire le problème en quelques mots (10 caractères minimum).',
         ];
     }
 }

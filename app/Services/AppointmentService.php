@@ -40,12 +40,14 @@ class AppointmentService
     {
         $appointment = $this->getById($id);
         $appointment->update($data);
+
         return $appointment;
     }
 
     public function delete(int $id): bool
     {
         $appointment = $this->getById($id);
+
         return $appointment->delete();
     }
 }

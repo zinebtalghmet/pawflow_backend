@@ -33,12 +33,14 @@ class UserService
     {
         $user = $this->getById($id);
         $user->update($data);
+
         return $user;
     }
 
     public function delete(int $id): bool
     {
         $user = $this->getById($id);
+
         return $user->delete();
     }
 }

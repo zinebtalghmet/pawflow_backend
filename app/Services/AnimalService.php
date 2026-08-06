@@ -33,12 +33,14 @@ class AnimalService
     {
         $animal = $this->getById($id);
         $animal->update($data);
+
         return $animal;
     }
 
     public function delete(int $id): bool
     {
         $animal = $this->getById($id);
+
         return $animal->delete();
     }
 }

@@ -25,7 +25,7 @@
                 </div>
             @endif
 
-            <div class="bg-white shadow sm:rounded-lg p-6">
+            <div class="bg-white shadow-soft rounded-card p-6">
                 <h3 class="text-lg font-medium text-gray-900">{{ __('La demande') }}</h3>
                 <p class="mt-2 text-sm text-gray-900 whitespace-pre-line">{{ $appointment->reason }}</p>
                 <p class="mt-3 text-xs text-gray-500">
@@ -40,7 +40,7 @@
             </div>
 
             @if (! $assessment || ! $assessment->isCompleted())
-                <div class="bg-white shadow sm:rounded-lg p-6">
+                <div class="bg-white shadow-soft rounded-card p-6">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('Analyse indisponible') }}</h3>
                     <p class="mt-1 text-sm text-gray-600">
                         @if ($assessment?->hasFailed())
@@ -54,7 +54,7 @@
                     </p>
                 </div>
             @else
-                <div class="bg-white shadow sm:rounded-lg p-6">
+                <div class="bg-white shadow-soft rounded-card p-6">
                     <div class="flex flex-wrap items-center justify-between gap-4">
                         <h3 class="text-lg font-medium text-gray-900">{{ __("Proposition de l'IA") }}</h3>
 
@@ -131,7 +131,7 @@
             {{-- US-17 : décision finale du vétérinaire                        --}}
             {{-- ------------------------------------------------------------ --}}
             @can('overridePriority', $appointment)
-                <div class="bg-white shadow sm:rounded-lg p-6">
+                <div class="bg-white shadow-soft rounded-card p-6">
                     <header>
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Priorité retenue') }}</h3>
                         <p class="mt-1 text-sm text-gray-600">
@@ -146,7 +146,7 @@
                         <div>
                             <x-input-label for="priority" :value="__('Niveau de priorité')" />
                             <select id="priority" name="priority" required
-                                    class="mt-1 block w-full max-w-xs border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                    class="mt-1 block w-full max-w-xs border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-md shadow-sm">
                                 @foreach (Priority::cases() as $priority)
                                     <option value="{{ $priority->value }}"
                                         @selected(old('priority', $appointment->priority?->value) === $priority->value)>
@@ -171,7 +171,7 @@
                     </form>
                 </div>
             @else
-                <div class="bg-white shadow sm:rounded-lg p-6">
+                <div class="bg-white shadow-soft rounded-card p-6">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('Priorité retenue') }}</h3>
                     <p class="mt-2">
                         @if ($appointment->priority)

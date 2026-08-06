@@ -39,7 +39,7 @@
             {{-- ------------------------------------------------------------ --}}
             {{-- La demande telle qu'elle a été déposée (US-10)                --}}
             {{-- ------------------------------------------------------------ --}}
-            <div class="bg-white shadow sm:rounded-lg p-6">
+            <div class="bg-white shadow-soft rounded-card p-6">
                 <div class="flex flex-wrap items-center gap-2">
                     @include('appointments.partials.badge', [
                         'label' => $appointment->status->label(),
@@ -98,7 +98,7 @@
             {{-- US-11 : analyse en cours, avec suivi d'avancement             --}}
             {{-- ------------------------------------------------------------ --}}
             @if ($appointment->status === AppointmentStatus::PendingAnalysis && (! $assessment || ! $assessment->hasFailed()))
-                <div class="bg-white shadow sm:rounded-lg p-6"
+                <div class="bg-white shadow-soft rounded-card p-6"
                      x-data="{
                          attempts: 0,
                          polling: true,
@@ -151,7 +151,7 @@
 
             {{-- Analyse en échec : le rendez-vous n'est pas perdu pour autant. --}}
             @if ($assessment?->hasFailed())
-                <div class="bg-white shadow sm:rounded-lg p-6 border-l-4 border-red-400">
+                <div class="bg-white shadow-soft rounded-card p-6 border-l-4 border-red-400">
                     <h3 class="text-lg font-medium text-gray-900">{{ __("L'analyse automatique n'a pas abouti") }}</h3>
                     <p class="mt-1 text-sm text-gray-600">
                         {{ __("Votre demande est bien enregistrée : le cabinet la traitera manuellement et vous proposera un créneau.") }}
@@ -164,7 +164,7 @@
 
             {{-- Analyse faite mais aucun créneau libre à proposer. --}}
             @if ($appointment->status === AppointmentStatus::PendingAnalysis && $assessment?->isCompleted())
-                <div class="bg-white shadow sm:rounded-lg p-6 border-l-4 border-yellow-400">
+                <div class="bg-white shadow-soft rounded-card p-6 border-l-4 border-yellow-400">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('Analyse terminée, créneau à attribuer') }}</h3>
                     <p class="mt-1 text-sm text-gray-600">
                         {{ __("Aucun créneau libre n'a pu être trouvé automatiquement. Le cabinet vous recontacte pour fixer un horaire.") }}
@@ -176,7 +176,7 @@
             {{-- US-12 / US-13 : créneau proposé et confirmation               --}}
             {{-- ------------------------------------------------------------ --}}
             @if ($appointment->scheduled_date && in_array($appointment->status, [AppointmentStatus::SlotProposed, AppointmentStatus::Confirmed, AppointmentStatus::Completed], true))
-                <div class="bg-white shadow sm:rounded-lg p-6">
+                <div class="bg-white shadow-soft rounded-card p-6">
                     <h3 class="text-lg font-medium text-gray-900">
                         {{ $appointment->status === AppointmentStatus::SlotProposed ? __('Créneau proposé') : __('Votre rendez-vous') }}
                     </h3>
@@ -219,7 +219,7 @@
                              Clôturer la consultation rend le rendez-vous immuable (§7). --}}
                         @if ((auth()->user()->isVeterinarian() || auth()->user()->isAdmin()) && $appointment->isEditable())
                             <a href="{{ route('medical-records.create', $appointment) }}"
-                               class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest shadow-sm hover:bg-indigo-500 transition">
+                               class="inline-flex items-center px-4 py-2 bg-brand-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest shadow-sm hover:bg-brand-500 transition">
                                 {{ $appointment->medicalRecord ? __('Modifier le compte rendu') : __('Saisir la consultation') }}
                             </a>
                         @endif
@@ -228,7 +228,7 @@
             @endif
 
             @if ($appointment->status === AppointmentStatus::Cancelled)
-                <div class="bg-white shadow sm:rounded-lg p-6 border-l-4 border-gray-300">
+                <div class="bg-white shadow-soft rounded-card p-6 border-l-4 border-gray-300">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('Rendez-vous annulé') }}</h3>
                     <p class="mt-1 text-sm text-gray-600">
                         {{ __('Annulé le') }} {{ optional($appointment->cancelled_at)->translatedFormat('d/m/Y à H:i') }}.
@@ -243,7 +243,7 @@
             {{-- US-16 : accès à l'analyse IA                                  --}}
             {{-- ------------------------------------------------------------ --}}
             @if ($assessment?->isCompleted())
-                <div class="bg-white shadow sm:rounded-lg p-6">
+                <div class="bg-white shadow-soft rounded-card p-6">
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div>
                             <h3 class="text-lg font-medium text-gray-900">{{ __('Analyse du motif') }}</h3>
@@ -251,7 +251,7 @@
                         </div>
 
                         <a href="{{ route('appointments.triage', $appointment) }}"
-                           class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                           class="text-sm font-medium text-brand-600 hover:text-brand-500">
                             {{ __("Voir l'analyse complète") }}
                         </a>
                     </div>

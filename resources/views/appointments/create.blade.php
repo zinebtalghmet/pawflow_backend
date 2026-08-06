@@ -9,7 +9,7 @@
 
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+            <div class="p-4 sm:p-8 bg-white shadow-soft rounded-card">
                 @if ($animals->isEmpty())
                     <div class="text-gray-700">
                         <p class="font-medium">{{ __("Vous n'avez encore enregistré aucun animal.") }}</p>
@@ -35,7 +35,7 @@
                         <div>
                             <x-input-label for="animal_id" :value="__('Animal concerné')" />
                             <select id="animal_id" name="animal_id" required
-                                    class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                    class="mt-1 block w-full border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-md shadow-sm">
                                 <option value="">{{ __('— Choisissez un animal —') }}</option>
                                 @foreach ($animals as $animal)
                                     <option value="{{ $animal->id }}" @selected(old('animal_id') == $animal->id)>
@@ -50,7 +50,7 @@
                             <x-input-label for="reason" :value="__('Motif de consultation')" />
                             <textarea id="reason" name="reason" rows="5" required
                                       placeholder="{{ __('Ex. : mon chien boite de la patte arrière depuis deux jours et gémit quand je le touche.') }}"
-                                      class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('reason') }}</textarea>
+                                      class="mt-1 block w-full border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-md shadow-sm">{{ old('reason') }}</textarea>
                             <p class="mt-1 text-xs text-gray-500">
                                 {{ __('Symptômes observés, depuis quand, état général de votre animal.') }}
                             </p>

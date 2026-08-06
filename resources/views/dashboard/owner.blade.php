@@ -18,7 +18,7 @@
                 @include('dashboard.partials.stat', [
                     'label' => 'Rendez-vous à venir',
                     'value' => $upcomingAppointments->count(),
-                    'accent' => 'indigo',
+                    'accent' => 'brand',
                     'href' => route('appointments.index'),
                 ])
                 @include('dashboard.partials.stat', [
@@ -30,11 +30,11 @@
 
             {{-- US-11 : le propriétaire voit que sa demande est en cours d'analyse. --}}
             @if ($pendingAppointments->isNotEmpty())
-                <div class="rounded-lg border-l-4 border-yellow-400 bg-white shadow-sm">
-                    <div class="border-b border-gray-100 px-6 py-4">
+                <div class="rounded-lg border-l-4 border-yellow-400 bg-white shadow-soft">
+                    <div class="border-b border-lilac-200 px-6 py-4">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Demandes en cours de traitement') }}</h3>
                     </div>
-                    <ul class="divide-y divide-gray-100">
+                    <ul class="divide-y divide-lilac-200">
                         @foreach ($pendingAppointments as $appointment)
                             <li class="flex items-center justify-between gap-3 px-6 py-4">
                                 <div>
@@ -42,7 +42,7 @@
                                     <p class="text-sm text-gray-600">{{ Str::limit($appointment->reason, 90) }}</p>
                                 </div>
                                 <a href="{{ route('appointments.show', $appointment) }}"
-                                   class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                                   class="text-sm font-medium text-brand-600 hover:text-brand-500">
                                     {{ __("Suivre l'analyse") }}
                                 </a>
                             </li>
@@ -52,11 +52,11 @@
             @endif
 
             {{-- US-12 / US-13 : créneaux proposés et rendez-vous confirmés. --}}
-            <div class="rounded-lg bg-white shadow-sm">
-                <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+            <div class="rounded-card bg-white shadow-soft">
+                <div class="flex items-center justify-between border-b border-lilac-200 px-6 py-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('Mes prochains rendez-vous') }}</h3>
                     <a href="{{ route('appointments.create') }}"
-                       class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                       class="text-sm font-medium text-brand-600 hover:text-brand-500">
                         {{ __('Demander un rendez-vous') }}
                     </a>
                 </div>
@@ -66,7 +66,7 @@
                         {{ __('Aucun rendez-vous à venir.') }}
                     </p>
                 @else
-                    <ul class="divide-y divide-gray-100">
+                    <ul class="divide-y divide-lilac-200">
                         @foreach ($upcomingAppointments as $appointment)
                             <li class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
                                 <div>
@@ -90,7 +90,7 @@
                                         'color' => $appointment->status->badgeColor(),
                                     ])
                                     <a href="{{ route('appointments.show', $appointment) }}"
-                                       class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                                       class="text-sm font-medium text-brand-600 hover:text-brand-500">
                                         {{ __('Détail') }}
                                     </a>
                                 </div>
@@ -102,8 +102,8 @@
 
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {{-- US-09 : accès rapide au dossier médical. --}}
-                <div class="rounded-lg bg-white shadow-sm">
-                    <div class="border-b border-gray-100 px-6 py-4">
+                <div class="rounded-card bg-white shadow-soft">
+                    <div class="border-b border-lilac-200 px-6 py-4">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Mes animaux') }}</h3>
                     </div>
 
@@ -111,12 +111,12 @@
                         <div class="px-6 py-8 text-center">
                             <p class="text-sm text-gray-500">{{ __("Vous n'avez pas encore enregistré d'animal.") }}</p>
                             <a href="{{ route('animals.create') }}"
-                               class="mt-2 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                               class="mt-2 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
                                 {{ __('Ajouter un animal') }}
                             </a>
                         </div>
                     @else
-                        <ul class="divide-y divide-gray-100">
+                        <ul class="divide-y divide-lilac-200">
                             @foreach ($animals as $animal)
                                 <li class="flex items-center justify-between px-6 py-3">
                                     <div>
@@ -129,7 +129,7 @@
                                         </p>
                                     </div>
                                     <a href="{{ route('animals.medical-record', $animal) }}"
-                                       class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                                       class="text-sm font-medium text-brand-600 hover:text-brand-500">
                                         {{ __('Dossier médical') }}
                                     </a>
                                 </li>
@@ -139,8 +139,8 @@
                 </div>
 
                 {{-- US-30 : rappels de vaccination à venir. --}}
-                <div class="rounded-lg bg-white shadow-sm">
-                    <div class="border-b border-gray-100 px-6 py-4">
+                <div class="rounded-card bg-white shadow-soft">
+                    <div class="border-b border-lilac-200 px-6 py-4">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Rappels de vaccination') }}</h3>
                     </div>
 
@@ -149,7 +149,7 @@
                             {{ __('Aucun rappel dans le mois à venir.') }}
                         </p>
                     @else
-                        <ul class="divide-y divide-gray-100">
+                        <ul class="divide-y divide-lilac-200">
                             @foreach ($upcomingVaccinations as $vaccination)
                                 <li class="flex items-center justify-between px-6 py-3 text-sm">
                                     <span class="text-gray-900">

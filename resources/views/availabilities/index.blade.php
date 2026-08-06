@@ -27,23 +27,23 @@
             @endif
 
             <div class="grid gap-4 sm:grid-cols-3">
-                <div class="p-4 bg-white shadow sm:rounded-lg">
+                <div class="p-4 bg-white shadow-soft rounded-card">
                     <div class="text-sm text-gray-500">Horaires actifs</div>
                     <div class="mt-1 text-2xl font-semibold text-gray-900">{{ $activeCount }}</div>
                 </div>
-                <div class="p-4 bg-white shadow sm:rounded-lg">
+                <div class="p-4 bg-white shadow-soft rounded-card">
                     <div class="text-sm text-gray-500">Créneaux par semaine</div>
                     <div class="mt-1 text-2xl font-semibold text-gray-900">{{ $weeklySlots }}</div>
                 </div>
-                <div class="p-4 bg-white shadow sm:rounded-lg">
+                <div class="p-4 bg-white shadow-soft rounded-card">
                     <div class="text-sm text-gray-500">Planning</div>
-                    <a href="{{ route('planning.index') }}" class="mt-1 inline-block text-indigo-600 hover:text-indigo-900 font-medium">
+                    <a href="{{ route('planning.index') }}" class="mt-1 inline-block text-brand-600 hover:text-brand-800 font-medium">
                         Voir les rendez-vous &rarr;
                     </a>
                 </div>
             </div>
 
-            <div class="bg-white shadow sm:rounded-lg divide-y divide-gray-100">
+            <div class="bg-white shadow-soft rounded-card divide-y divide-lilac-200">
                 @foreach ($days as $day)
                     @php($dayAvailabilities = $availabilitiesByDay[$day->value] ?? collect())
 
@@ -82,7 +82,7 @@
 
                                     <div class="flex items-center gap-3">
                                         <a href="{{ route('availabilities.edit', $availability) }}"
-                                           class="text-sm font-medium text-indigo-600 hover:text-indigo-900">
+                                           class="text-sm font-medium text-brand-600 hover:text-brand-800">
                                             Modifier
                                         </a>
 

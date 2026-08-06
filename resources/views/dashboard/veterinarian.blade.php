@@ -13,7 +13,7 @@
                 @include('dashboard.partials.stat', [
                     'label' => "Rendez-vous aujourd'hui",
                     'value' => $todayAppointments->count(),
-                    'accent' => 'indigo',
+                    'accent' => 'brand',
                     'href' => route('planning.index'),
                 ])
                 @include('dashboard.partials.stat', [
@@ -36,11 +36,11 @@
 
             {{-- US-21 : les urgences doivent sauter aux yeux. --}}
             @if ($emergencies->isNotEmpty())
-                <div class="rounded-lg border-l-4 border-red-600 bg-white shadow-sm">
-                    <div class="border-b border-gray-100 px-6 py-4">
+                <div class="rounded-lg border-l-4 border-red-600 bg-white shadow-soft">
+                    <div class="border-b border-lilac-200 px-6 py-4">
                         <h3 class="text-lg font-medium text-red-700">{{ __('Urgences') }}</h3>
                     </div>
-                    <ul class="divide-y divide-gray-100">
+                    <ul class="divide-y divide-lilac-200">
                         @foreach ($emergencies as $appointment)
                             <li class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
                                 <div>
@@ -63,7 +63,7 @@
                                         {{ substr((string) $appointment->scheduled_time, 0, 5) }}
                                     </p>
                                     <a href="{{ route('appointments.show', $appointment) }}"
-                                       class="font-medium text-indigo-600 hover:text-indigo-900">{{ __('Ouvrir') }}</a>
+                                       class="font-medium text-brand-600 hover:text-brand-800">{{ __('Ouvrir') }}</a>
                                 </div>
                             </li>
                         @endforeach
@@ -72,11 +72,11 @@
             @endif
 
             {{-- US-20 : préparer les consultations du jour. --}}
-            <div class="rounded-lg bg-white shadow-sm">
-                <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+            <div class="rounded-card bg-white shadow-soft">
+                <div class="flex items-center justify-between border-b border-lilac-200 px-6 py-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ __("Planning du jour") }}</h3>
                     <a href="{{ route('planning.index') }}"
-                       class="text-sm font-medium text-indigo-600 hover:text-indigo-500">{{ __('Voir le planning') }}</a>
+                       class="text-sm font-medium text-brand-600 hover:text-brand-500">{{ __('Voir le planning') }}</a>
                 </div>
 
                 @if ($todayAppointments->isEmpty())
@@ -84,7 +84,7 @@
                         {{ __("Aucun rendez-vous programmé aujourd'hui.") }}
                     </p>
                 @else
-                    <ul class="divide-y divide-gray-100">
+                    <ul class="divide-y divide-lilac-200">
                         @foreach ($todayAppointments as $appointment)
                             <li class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
                                 <div class="flex items-center gap-4">
@@ -119,8 +119,8 @@
             </div>
 
             {{-- US-27 : rappels de vaccination échus. --}}
-            <div class="rounded-lg bg-white shadow-sm">
-                <div class="border-b border-gray-100 px-6 py-4">
+            <div class="rounded-card bg-white shadow-soft">
+                <div class="border-b border-lilac-200 px-6 py-4">
                     <h3 class="text-lg font-medium text-gray-900">{{ __('Rappels de vaccination à envoyer') }}</h3>
                 </div>
 
@@ -129,7 +129,7 @@
                         {{ __('Aucun rappel en attente.') }}
                     </p>
                 @else
-                    <ul class="divide-y divide-gray-100">
+                    <ul class="divide-y divide-lilac-200">
                         @foreach ($dueReminders as $vaccination)
                             <li class="flex items-center justify-between px-6 py-3 text-sm">
                                 <span class="text-gray-900">

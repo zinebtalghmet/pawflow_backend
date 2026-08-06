@@ -16,7 +16,7 @@
         'red' => 'bg-red-100 text-red-800 ring-red-600/20',
         'blue' => 'bg-blue-100 text-blue-800 ring-blue-600/20',
         'green' => 'bg-green-100 text-green-800 ring-green-600/20',
-        'indigo' => 'bg-indigo-100 text-indigo-800 ring-indigo-600/20',
+        'indigo' => 'bg-brand-100 text-brand-800 ring-brand-600/20',
     ];
 @endphp
 

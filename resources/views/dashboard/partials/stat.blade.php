@@ -2,25 +2,25 @@
 
 @php
     $ring = match ($accent) {
-        'red' => 'border-red-200 bg-red-50',
-        'orange' => 'border-orange-200 bg-orange-50',
-        'green' => 'border-emerald-200 bg-emerald-50',
-        'indigo' => 'border-indigo-200 bg-indigo-50',
-        default => 'border-gray-200 bg-white',
+        'red' => 'bg-red-50 ring-red-100',
+        'orange' => 'bg-orange-50 ring-orange-100',
+        'green' => 'bg-emerald-50 ring-emerald-100',
+        'brand' => 'bg-brand-50 ring-brand-100',
+        default => 'bg-white ring-lilac-200',
     };
 
     $tone = match ($accent) {
-        'red' => 'text-red-700',
-        'orange' => 'text-orange-700',
-        'green' => 'text-emerald-700',
-        'indigo' => 'text-indigo-700',
+        'red' => 'text-red-600',
+        'orange' => 'text-orange-600',
+        'green' => 'text-emerald-600',
+        'brand' => 'text-brand-600',
         default => 'text-gray-900',
     };
 @endphp
 
 <{{ $href ? 'a' : 'div' }}
     @if ($href) href="{{ $href }}" @endif
-    class="block rounded-lg border p-5 shadow-sm {{ $ring }} {{ $href ? 'transition hover:shadow-md' : '' }}">
-    <p class="text-sm font-medium text-gray-600">{{ $label }}</p>
-    <p class="mt-1 text-3xl font-semibold {{ $tone }}">{{ $value }}</p>
+    class="block rounded-card p-5 shadow-soft ring-1 {{ $ring }} {{ $href ? 'transition duration-150 hover:shadow-lift hover:-translate-y-0.5' : '' }}">
+    <p class="text-sm font-medium text-gray-500">{{ $label }}</p>
+    <p class="mt-1 text-4xl font-extrabold tracking-tight {{ $tone }}">{{ $value }}</p>
 </{{ $href ? 'a' : 'div' }}>

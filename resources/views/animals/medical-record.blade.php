@@ -27,7 +27,7 @@
             @include('animals.partials.status')
 
             {{-- Historique des consultations (US-09), du plus récent au plus ancien --}}
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+            <div class="p-4 sm:p-8 bg-white shadow-soft rounded-card">
                 <header>
                     <h3 class="text-lg font-medium text-gray-900">{{ __('Historique des consultations') }}</h3>
                     <p class="mt-1 text-sm text-gray-600">
@@ -42,7 +42,7 @@
                 @else
                     <ol class="mt-6 space-y-6">
                         @foreach ($records as $record)
-                            <li class="border-l-2 border-indigo-200 pl-4 sm:pl-6">
+                            <li class="border-l-2 border-brand-200 pl-4 sm:pl-6">
                                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                                     <h4 class="text-sm font-semibold text-gray-900">
                                         {{ $record->consultation_date?->format('d/m/Y') ?? '—' }}
@@ -79,7 +79,7 @@
             </div>
 
             {{-- Carnet de vaccination (Epic 8, consulté depuis le dossier) --}}
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+            <div class="p-4 sm:p-8 bg-white shadow-soft rounded-card">
                 <header class="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Carnet de vaccination') }}</h3>
@@ -110,7 +110,7 @@
                                     <th scope="col" class="py-2 font-medium">{{ __('Vétérinaire') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-lilac-200">
                                 @foreach ($vaccinations as $vaccination)
                                     <tr>
                                         <td class="py-3 pr-4 font-medium text-gray-900">{{ $vaccination->vaccine_name }}</td>

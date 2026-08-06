@@ -2,7 +2,7 @@
     /** @var \App\Models\Animal $animal */
     /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\Vaccination> $vaccinations */
     /** @var bool $canManage */
-    $inputClasses = 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm';
+    $inputClasses = 'border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-md shadow-sm';
 @endphp
 
 <x-app-layout>
@@ -46,7 +46,7 @@
             @endif
 
             {{-- Le carnet : lecture seule pour le propriétaire (US-26) --}}
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+            <div class="p-4 sm:p-8 bg-white shadow-soft rounded-card">
                 <header>
                     <h3 class="text-lg font-medium text-gray-900">{{ __('Vaccins enregistrés') }}</h3>
                     <p class="mt-1 text-sm text-gray-600">
@@ -73,7 +73,7 @@
                                     @endif
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-lilac-200">
                                 @foreach ($vaccinations as $vaccination)
                                     <tr>
                                         <td class="py-3 pr-4 font-medium text-gray-900">{{ $vaccination->vaccine_name }}</td>
@@ -130,7 +130,7 @@
 
             {{-- US-26 : seul le vétérinaire alimente le carnet --}}
             @if ($canManage)
-                <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+                <div class="p-4 sm:p-8 bg-white shadow-soft rounded-card">
                     <div class="max-w-3xl">
                         <header class="mb-6">
                             <h3 class="text-lg font-medium text-gray-900">{{ __('Ajouter un vaccin') }}</h3>

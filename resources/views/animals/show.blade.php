@@ -25,7 +25,7 @@
             @include('animals.partials.status')
 
             {{-- Fiche d'identité --}}
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+            <div class="p-4 sm:p-8 bg-white shadow-soft rounded-card">
                 <header class="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Fiche de l\'animal') }}</h3>
@@ -114,14 +114,14 @@
                     </div>
                 </dl>
 
-                <div class="mt-6 flex flex-wrap gap-6 border-t border-gray-100 pt-4 text-sm text-gray-600">
+                <div class="mt-6 flex flex-wrap gap-6 border-t border-lilac-200 pt-4 text-sm text-gray-600">
                     <span>{{ trans_choice(':count consultation|:count consultations', $animal->medical_records_count, ['count' => $animal->medical_records_count]) }}</span>
                     <span>{{ trans_choice(':count vaccin enregistré|:count vaccins enregistrés', $animal->vaccinations_count, ['count' => $animal->vaccinations_count]) }}</span>
                 </div>
             </div>
 
             {{-- Derniers rendez-vous (lecture seule, Epic 3) --}}
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+            <div class="p-4 sm:p-8 bg-white shadow-soft rounded-card">
                 <header class="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Derniers rendez-vous') }}</h3>
@@ -140,7 +140,7 @@
                 @if ($appointments->isEmpty())
                     <p class="mt-6 text-sm text-gray-500">{{ __('Aucun rendez-vous pour le moment.') }}</p>
                 @else
-                    <ul class="mt-6 divide-y divide-gray-100">
+                    <ul class="mt-6 divide-y divide-lilac-200">
                         @foreach ($appointments as $appointment)
                             <li class="flex flex-wrap items-center justify-between gap-3 py-3">
                                 <div>
@@ -163,7 +163,7 @@
             </div>
 
             @can('delete', $animal)
-                <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+                <div class="p-4 sm:p-8 bg-white shadow-soft rounded-card">
                     <div class="max-w-3xl">
                         @include('animals.partials.delete-animal-form', ['animal' => $animal])
                     </div>

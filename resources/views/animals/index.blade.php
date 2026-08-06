@@ -22,7 +22,7 @@
             @include('animals.partials.status')
 
             @if ($animals->isEmpty())
-                <div class="bg-white shadow sm:rounded-lg">
+                <div class="bg-white shadow-soft rounded-card">
                     <div class="p-6 sm:p-8 text-center">
                         <h3 class="text-lg font-medium text-gray-900">
                             {{ $seesEverything ? __('Aucun animal enregistré') : __('Vous n\'avez pas encore d\'animal') }}
@@ -48,7 +48,7 @@
 
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ($animals as $animal)
-                        <div class="flex flex-col bg-white shadow sm:rounded-lg overflow-hidden">
+                        <div class="flex flex-col bg-white shadow-soft rounded-card overflow-hidden">
                             <div class="flex-1 p-6">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
@@ -104,12 +104,12 @@
                                 </p>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-4 border-t border-gray-100 bg-gray-50 px-6 py-3 text-sm">
-                                <a href="{{ route('animals.show', $animal) }}" class="text-indigo-600 hover:text-indigo-900">
+                            <div class="flex flex-wrap items-center gap-4 border-t border-lilac-200 bg-gray-50 px-6 py-3 text-sm">
+                                <a href="{{ route('animals.show', $animal) }}" class="text-brand-600 hover:text-brand-800">
                                     {{ __('Voir la fiche') }}
                                 </a>
 
-                                <a href="{{ route('animals.medical-record', $animal) }}" class="text-indigo-600 hover:text-indigo-900">
+                                <a href="{{ route('animals.medical-record', $animal) }}" class="text-brand-600 hover:text-brand-800">
                                     {{ __('Dossier médical') }}
                                 </a>
 

@@ -29,11 +29,11 @@
 
             @if ($veterinarians->isNotEmpty())
                 <form method="GET" action="{{ route('planning.emergencies') }}"
-                      class="flex flex-wrap items-end gap-3 bg-white p-4 shadow sm:rounded-lg">
+                      class="flex flex-wrap items-end gap-3 bg-white p-4 shadow-soft rounded-card">
                     <div>
                         <x-input-label for="veterinarian_filter" value="Vétérinaire" />
                         <select id="veterinarian_filter" name="veterinarian_id"
-                                class="mt-1 block w-64 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                class="mt-1 block w-64 border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-md shadow-sm">
                             <option value="">Tout le cabinet</option>
                             @foreach ($veterinarians as $veterinarian)
                                 <option value="{{ $veterinarian->id }}" @selected($veterinarianId === $veterinarian->id)>
@@ -72,7 +72,7 @@
             </section>
 
             @if ($handled->isNotEmpty())
-                <section class="bg-white shadow sm:rounded-lg p-4 sm:p-6">
+                <section class="bg-white shadow-soft rounded-card p-4 sm:p-6">
                     <h3 class="font-semibold text-gray-900">Urgences déjà traitées</h3>
 
                     <div class="mt-4 space-y-4">

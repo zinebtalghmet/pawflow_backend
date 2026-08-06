@@ -6,20 +6,25 @@
     $isVet = $user->isVeterinarian() || $user->isAdmin();
 @endphp
 
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+<nav x-data="{ open: false }" class="bg-white/90 backdrop-blur border-b border-lilac-200">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 shadow-soft">
+                            <x-application-logo class="h-6 w-6 fill-current text-white" />
+                        </span>
+                        <span class="hidden text-lg font-extrabold tracking-tight text-gray-900 sm:block">
+                            Paw<span class="text-brand-600">Flow</span>
+                        </span>
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                <div class="hidden gap-1 sm:ms-8 sm:flex sm:items-center">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Tableau de bord') }}
                     </x-nav-link>
@@ -62,7 +67,11 @@
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+                        <button class="inline-flex items-center gap-2 rounded-full border border-lilac-200 bg-white py-1.5 pe-3 ps-1.5 text-sm font-semibold leading-4 text-gray-700 shadow-soft transition duration-150 ease-in-out hover:bg-lilac-50 hover:text-brand-700 focus:outline-none">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+                                {{ Str::upper(Str::substr($user->first_name, 0, 1).Str::substr($user->last_name, 0, 1)) }}
+                            </span>
+
                             <div>{{ $user->full_name }}</div>
 
                             <div class="ms-1">
@@ -74,8 +83,9 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        <div class="px-4 py-2 text-xs text-gray-400 border-b border-gray-100">
-                            {{ $user->role->label() }}
+                        <div class="border-b border-lilac-200 px-4 py-2.5">
+                            <p class="text-sm font-semibold text-gray-900">{{ $user->full_name }}</p>
+                            <p class="text-xs font-medium text-brand-600">{{ $user->role->label() }}</p>
                         </div>
 
                         <x-dropdown-link :href="route('profile.edit')">

@@ -75,7 +75,7 @@
 
             <div class="flex items-center gap-3 text-sm">
                 <a href="{{ route('appointments.show', $appointment) }}"
-                   class="font-medium text-indigo-600 hover:text-indigo-900">Détail</a>
+                   class="font-medium text-brand-600 hover:text-brand-800">Détail</a>
 
                 {{-- US-23 : saisir le compte rendu directement depuis le planning. --}}
                 @if ($appointment->isEditable())
@@ -85,7 +85,7 @@
 
                 @if ($appointment->isEditable())
                     <button type="button"
-                            class="font-medium text-indigo-600 hover:text-indigo-900"
+                            class="font-medium text-brand-600 hover:text-brand-800"
                             x-data="{}"
                             x-on:click="$dispatch('open-modal', 'reschedule-{{ $appointment->id }}')">
                         Déplacer
@@ -106,7 +106,7 @@
 
     @if (! $appointment->isEditable())
         {{-- §7 : un rendez-vous terminé est immuable. --}}
-        <p class="mt-3 border-t border-gray-100 pt-3 text-xs text-gray-500">
+        <p class="mt-3 border-t border-lilac-200 pt-3 text-xs text-gray-500">
             Consultation terminée : ce rendez-vous ne peut plus être déplacé ni annulé.
         </p>
     @endif
@@ -203,7 +203,7 @@
                 <div class="mt-6">
                     <x-input-label for="cancellation_reason_{{ $appointment->id }}" value="Motif (facultatif)" />
                     <textarea id="cancellation_reason_{{ $appointment->id }}" name="cancellation_reason" rows="3"
-                              class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"></textarea>
+                              class="mt-1 block w-full border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-md shadow-sm"></textarea>
                 </div>
 
                 <div class="mt-6 flex justify-end gap-3">

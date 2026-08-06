@@ -1,7 +1,7 @@
 @php
     /** @var \App\Models\MedicalRecord|null $record */
     $record = $record ?? null;
-    $inputClasses = 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm';
+    $inputClasses = 'border-gray-300 focus:border-brand-500 focus:ring-brand-500 rounded-md shadow-sm';
 @endphp
 
 <form method="post" action="{{ $action }}" class="space-y-6">
@@ -84,7 +84,7 @@
 
         <a
             href="{{ $cancel }}"
-            class="text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 rounded-md"
+            class="text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 rounded-md"
         >{{ __('Annuler') }}</a>
     </div>
 </form>

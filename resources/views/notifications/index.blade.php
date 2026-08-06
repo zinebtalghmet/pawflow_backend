@@ -9,7 +9,7 @@
         'yellow' => 'bg-yellow-100 text-yellow-800',
         'green' => 'bg-green-100 text-green-800',
         'blue' => 'bg-blue-100 text-blue-800',
-        'indigo' => 'bg-indigo-100 text-indigo-800',
+        'indigo' => 'bg-brand-100 text-brand-800',
         'gray' => 'bg-gray-100 text-gray-700',
     ];
 @endphp
@@ -50,7 +50,7 @@
                 </div>
             @endif
 
-            <div class="bg-white shadow sm:rounded-lg">
+            <div class="bg-white shadow-soft rounded-card">
                 @if ($notifications->isEmpty())
                     <div class="p-6 sm:p-8 text-center">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Aucune notification pour le moment') }}</h3>
@@ -59,7 +59,7 @@
                         </p>
                     </div>
                 @else
-                    <ul class="divide-y divide-gray-100">
+                    <ul class="divide-y divide-lilac-200">
                         @foreach ($notifications as $notification)
                             @php
                                 $data = $notification->data;
@@ -67,11 +67,11 @@
                                 $badge = $palette[$data['badge_color'] ?? 'gray'] ?? $palette['gray'];
                             @endphp
 
-                            <li class="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-6 {{ $isUnread ? 'bg-indigo-50/40' : '' }}">
+                            <li class="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-6 {{ $isUnread ? 'bg-brand-50/40' : '' }}">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
                                         @if ($isUnread)
-                                            <span class="inline-block h-2 w-2 rounded-full bg-indigo-600" aria-hidden="true"></span>
+                                            <span class="inline-block h-2 w-2 rounded-full bg-brand-600" aria-hidden="true"></span>
                                         @endif
 
                                         <h3 class="text-sm font-semibold text-gray-900">
@@ -113,7 +113,7 @@
 
                                 <div class="flex shrink-0 items-center gap-3">
                                     @isset($data['url'])
-                                        <a href="{{ $data['url'] }}" class="text-sm text-indigo-600 underline hover:text-indigo-800">
+                                        <a href="{{ $data['url'] }}" class="text-sm text-brand-600 underline hover:text-brand-800">
                                             {{ __('Consulter') }}
                                         </a>
                                     @endisset

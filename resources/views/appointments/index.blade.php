@@ -9,7 +9,7 @@
 
             @can('create', App\Models\Appointment::class)
                 <a href="{{ route('appointments.create') }}"
-                   class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition">
+                   class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 transition">
                     {{ __('Demander un rendez-vous') }}
                 </a>
             @endcan
@@ -24,7 +24,7 @@
                 </div>
             @endif
 
-            <div class="bg-white shadow sm:rounded-lg">
+            <div class="bg-white shadow-soft rounded-card">
                 @if ($appointments->isEmpty())
                     <div class="p-6 text-gray-600">
                         <p>{{ __('Aucun rendez-vous pour le moment.') }}</p>
@@ -92,7 +92,7 @@
                                         </p>
 
                                         <a href="{{ route('appointments.show', $appointment) }}"
-                                           class="mt-2 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                                           class="mt-2 inline-block text-sm font-medium text-brand-600 hover:text-brand-500">
                                             {{ __('Voir le détail') }}
                                         </a>
                                     </div>

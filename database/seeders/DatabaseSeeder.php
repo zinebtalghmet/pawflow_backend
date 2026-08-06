@@ -89,7 +89,7 @@ class DatabaseSeeder extends Seeder
         // 1. Demande en cours d'analyse (US-10, US-11).
         $pending = Appointment::factory()->create([
             'animal_id' => $rex->id,
-            'reason' => "Rex boite de la patte arrière droite depuis deux jours et gémit quand on le touche.",
+            'reason' => 'Rex boite de la patte arrière droite depuis deux jours et gémit quand on le touche.',
         ]);
         TriageAssessment::factory()->pending()->create(['appointment_id' => $pending->id]);
 
@@ -97,19 +97,19 @@ class DatabaseSeeder extends Seeder
         $proposed = Appointment::factory()->slotProposed(Priority::Priority)->create([
             'animal_id' => $mia->id,
             'veterinarian_id' => $vet->id,
-            'reason' => "Mia ne mange plus depuis hier soir et reste cachée.",
+            'reason' => 'Mia ne mange plus depuis hier soir et reste cachée.',
         ]);
         TriageAssessment::factory()->priority()->create([
             'appointment_id' => $proposed->id,
             'symptoms' => ['anorexie', 'prostration'],
-            'justification' => "Anorexie de plus de 24h chez un chat : risque de lipidose hépatique.",
+            'justification' => 'Anorexie de plus de 24h chez un chat : risque de lipidose hépatique.',
         ]);
 
         // 3. Urgence confirmée du jour (US-21, US-29).
         $emergency = Appointment::factory()->emergency()->create([
             'animal_id' => $rex->id,
             'veterinarian_id' => $vet->id,
-            'reason' => "Vomissements avec du sang depuis ce matin, Rex est très abattu.",
+            'reason' => 'Vomissements avec du sang depuis ce matin, Rex est très abattu.',
         ]);
         TriageAssessment::factory()->emergency()->create(['appointment_id' => $emergency->id]);
 

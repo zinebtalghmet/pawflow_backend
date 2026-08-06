@@ -25,4 +25,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // US-22 : déplacer un rendez-vous.
     Route::patch('planning/{appointment}/reschedule', [PlanningController::class, 'reschedule'])
         ->name('planning.reschedule');
+
+    // US-22 : annuler un rendez-vous depuis le planning (« ou l'annuler »).
+    // Route distincte de appointments.cancel, qui couvre l'annulation par le
+    // propriétaire (US-14) et appartient au périmètre de l'Epic 3.
+    Route::patch('planning/{appointment}/cancel', [PlanningController::class, 'cancel'])
+        ->name('planning.cancel');
 });

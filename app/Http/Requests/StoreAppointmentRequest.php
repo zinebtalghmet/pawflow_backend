@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Appointment;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,7 @@ class StoreAppointmentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('create', \App\Models\Appointment::class) ?? false;
+        return $this->user()?->can('create', Appointment::class) ?? false;
     }
 
     public function rules(): array
@@ -45,7 +46,7 @@ class StoreAppointmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'animal_id.exists' => "Cet animal ne fait pas partie de vos animaux.",
+            'animal_id.exists' => 'Cet animal ne fait pas partie de vos animaux.',
             'reason.min' => 'Merci de décrire le problème en quelques mots (10 caractères minimum).',
         ];
     }

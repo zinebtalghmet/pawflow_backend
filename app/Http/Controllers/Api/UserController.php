@@ -11,12 +11,14 @@ class UserController extends Controller
     public function index(): JsonResponse
     {
         $users = User::with(['animals', 'availabilities'])->get();
+
         return $this->success($users);
     }
 
     public function show(int $id): JsonResponse
     {
         $user = User::with(['animals', 'availabilities'])->findOrFail($id);
+
         return $this->success($user);
     }
 
@@ -25,6 +27,7 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $user->update($request->only(['first_name', 'last_name', 'phone', 'role']));
         $user->load(['animals', 'availabilities']);
+
         return $this->success($user, 'Utilisateur mis à jour avec succès');
     }
 
@@ -32,6 +35,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $user->delete();
+
         return $this->success(null, 'Utilisateur supprimé avec succès');
     }
 }

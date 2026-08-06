@@ -2,62 +2,131 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\NotImplemented;
+use App\Http\Requests\StoreAnimalRequest;
+use App\Http\Requests\UpdateAnimalRequest;
 use App\Models\Animal;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
  * Epic 2 — Gestion des animaux (US-05 → US-09).
  *
- * PÉRIMÈTRE AGENT A. Squelette posé en Phase 0 : remplacez chaque action.
+ * Règle métier §7 : le propriétaire n'accède qu'à ses propres animaux. Le
+ * rattachement se fait toujours depuis l'utilisateur authentifié, jamais depuis
+ * le formulaire. Le vétérinaire dispose d'un accès en lecture pour préparer ses
+ * consultations (voir AnimalPolicy).
  */
 class AnimalController extends Controller
 {
-    use NotImplemented;
+    use AuthorizesRequests;
 
     /** US-06 : consulter mes animaux. */
-    public function index(): View
+    public function index(Request $request): View
     {
-        return $this->todo('Mes animaux', 'US-06');
+        $this->authorize('viewAny', Animal::class);
+
+        $user = $request->user();
+        $seesEverything = $user->isVeterinarian() || $user->isAdmin();
+
+        $animals = Animal::query()
+            ->unless($seesEverything, fn ($query) => $query->where('user_id', $user->id))
+            ->with('user')
+            ->withCount(['medicalRecords', 'vaccinations', 'appointments'])
+            ->orderBy('name')
+            ->get();
+
+        return view('animals.index', [
+            'animals' => $animals,
+            'seesEverything' => $seesEverything,
+        ]);
     }
 
     /** US-05 : formulaire d'ajout. */
     public function create(): View
     {
-        return $this->todo('Ajouter un animal', 'US-05');
+        $this->authorize('create', Animal::class);
+
+        return view('animals.create');
     }
 
     /** US-05 : enregistrer l'animal (rattaché à l'utilisateur authentifié). */
-    public function store(): View
+    public function store(StoreAnimalRequest $request): RedirectResponse
     {
-        return $this->todo('Ajouter un animal', 'US-05');
+        // Le user_id vient de la session, pas de la requête : impossible de créer
+        // un animal au nom d'un autre propriétaire.
+        $animal = $request->user()->animals()->create($request->validated());
+
+        return redirect()
+            ->route('animals.show', $animal)
+            ->with('status', "{$animal->name} a bien été ajouté à vos animaux.");
     }
 
+    /** Fiche détaillée d'un animal (US-06). */
     public function show(Animal $animal): View
     {
-        return $this->todo("Fiche de {$animal->name}", 'US-06');
+        $this->authorize('view', $animal);
+
+        $animal->load('user')->loadCount(['medicalRecords', 'vaccinations']);
+
+        return view('animals.show', [
+            'animal' => $animal,
+            'appointments' => $animal->appointments()
+                ->latest('created_at')
+                ->take(5)
+                ->get(),
+        ]);
     }
 
-    /** US-07 : modifier un animal. */
+    /** US-07 : formulaire de modification. */
     public function edit(Animal $animal): View
     {
-        return $this->todo("Modifier {$animal->name}", 'US-07');
+        $this->authorize('update', $animal);
+
+        return view('animals.edit', ['animal' => $animal]);
     }
 
-    public function update(Animal $animal): View
+    /** US-07 : enregistrer la modification. */
+    public function update(UpdateAnimalRequest $request, Animal $animal): RedirectResponse
     {
-        return $this->todo("Modifier {$animal->name}", 'US-07');
+        $animal->update($request->validated());
+
+        return redirect()
+            ->route('animals.show', $animal)
+            ->with('status', "Les informations de {$animal->name} ont été mises à jour.");
     }
 
     /** US-08 : supprimer un animal. */
-    public function destroy(Animal $animal): View
+    public function destroy(Animal $animal): RedirectResponse
     {
-        return $this->todo("Supprimer {$animal->name}", 'US-08');
+        $this->authorize('delete', $animal);
+
+        $name = $animal->name;
+        $animal->delete();
+
+        return redirect()
+            ->route('animals.index')
+            ->with('status', "{$name} a été supprimé de vos animaux.");
     }
 
-    /** US-09 : consulter le dossier médical. */
+    /** US-09 : consulter le dossier médical (consultations + vaccinations). */
     public function medicalRecord(Animal $animal): View
     {
-        return $this->todo("Dossier médical de {$animal->name}", 'US-09');
+        $this->authorize('view', $animal);
+
+        return view('animals.medical-record', [
+            'animal' => $animal,
+            // Du plus récent au plus ancien : le dernier passage en premier.
+            'records' => $animal->medicalRecords()
+                ->with('veterinarian')
+                ->latestFirst()
+                ->orderByDesc('id')
+                ->get(),
+            'vaccinations' => $animal->vaccinations()
+                ->with('veterinarian')
+                ->orderByDesc('vaccination_date')
+                ->get(),
+        ]);
     }
 }

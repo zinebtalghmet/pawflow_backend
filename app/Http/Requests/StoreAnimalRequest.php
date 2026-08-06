@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Animal;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAnimalRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('create', \App\Models\Animal::class) ?? false;
+        return $this->user()?->can('create', Animal::class) ?? false;
     }
 
     public function rules(): array

@@ -14,8 +14,10 @@ class UpdateAnimalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string', 'max:255'],
-            'species' => ['sometimes', 'string', 'max:255'],
+            // Le formulaire d'édition renvoie toujours la fiche complète :
+            // le nom et l'espèce ne peuvent pas être vidés (US-07).
+            'name' => ['required', 'string', 'max:255'],
+            'species' => ['required', 'string', 'max:255'],
             'breed' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', 'in:male,female'],
             'birth_date' => ['nullable', 'date', 'before_or_equal:today'],

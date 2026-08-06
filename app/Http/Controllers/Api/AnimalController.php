@@ -6,13 +6,13 @@ use App\Http\Requests\StoreAnimalRequest;
 use App\Http\Requests\UpdateAnimalRequest;
 use App\Models\Animal;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class AnimalController extends Controller
 {
     public function index(): JsonResponse
     {
         $animals = Animal::with(['user', 'vaccinations', 'appointments'])->get();
+
         return $this->success($animals);
     }
 
@@ -20,12 +20,14 @@ class AnimalController extends Controller
     {
         $animal = Animal::create($request->validated());
         $animal->load(['user', 'vaccinations', 'appointments']);
+
         return $this->success($animal, 'Animal créé avec succès', 201);
     }
 
     public function show(int $id): JsonResponse
     {
         $animal = Animal::with(['user', 'vaccinations', 'appointments'])->findOrFail($id);
+
         return $this->success($animal);
     }
 
@@ -34,6 +36,7 @@ class AnimalController extends Controller
         $animal = Animal::findOrFail($id);
         $animal->update($request->validated());
         $animal->load(['user', 'vaccinations', 'appointments']);
+
         return $this->success($animal, 'Animal mis à jour avec succès');
     }
 
@@ -41,6 +44,7 @@ class AnimalController extends Controller
     {
         $animal = Animal::findOrFail($id);
         $animal->delete();
+
         return $this->success(null, 'Animal supprimé avec succès');
     }
 }

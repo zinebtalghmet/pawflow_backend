@@ -3,6 +3,11 @@ set -e
 
 cd /var/www/html
 
+# Railway et Render imposent le port d'écoute par variable d'environnement.
+export PORT="${PORT:-8080}"
+envsubst '${PORT}' < /etc/nginx/nginx-site.template > /etc/nginx/http.d/default.conf
+echo "nginx écoutera sur le port ${PORT}."
+
 # APP_KEY est indispensable au chiffrement des sessions. Sur une plateforme
 # managée elle vient des variables d'environnement ; en local on la génère.
 if [ -z "${APP_KEY}" ] && [ ! -f .env ]; then

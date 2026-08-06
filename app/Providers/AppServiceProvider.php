@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureHttpCertificateAuthority(): void
     {
-        $bundle = env('CURL_CA_BUNDLE');
+        $bundle = config('pawflow.ca_bundle');
 
         if ($bundle && is_readable($bundle)) {
             Http::globalOptions(['verify' => $bundle]);

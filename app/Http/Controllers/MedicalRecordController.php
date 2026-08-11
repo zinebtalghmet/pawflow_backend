@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Notifications\AppointmentStatusChanged;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -20,8 +19,8 @@ use Illuminate\View\View;
  * le vétérinaire vient de la session — jamais du formulaire.
  *
  * Règle métier §7 : enregistrer la consultation fait passer le rendez-vous à
- * « terminé », état après lequel il devient immuable. Un rendez-vous déjà
- * terminé ne peut donc plus recevoir de nouveau compte rendu.
+ * « terminé ». Un rendez-vous terminé ne bouge plus : ni déplacement, ni
+ * annulation, ni deuxième compte rendu.
  */
 class MedicalRecordController extends Controller
 {
@@ -32,9 +31,11 @@ class MedicalRecordController extends Controller
 
         $appointment->load(['animal.user', 'veterinarian', 'triageAssessment']);
 
-        // Un rendez-vous ne porte qu'un compte rendu : s'il en existe déjà un,
-        // on bascule sur sa correction plutôt que d'en créer un second.
-        if ($existing = $appointment->medicalRecord) {
+        // Un rendez-vous n'a qu'un seul compte rendu : s'il existe déjà, on
+        // envoie vers sa correction au lieu d'en créer un deuxième.
+        $existing = $appointment->medicalRecord;
+
+        if ($existing !== null) {
             return redirect()->route('medical-records.edit', $existing);
         }
 
@@ -49,24 +50,24 @@ class MedicalRecordController extends Controller
     {
         $this->ensureCanRecordConsultation($request->user(), $appointment);
 
-        $record = DB::transaction(function () use ($request, $appointment): MedicalRecord {
-            $record = MedicalRecord::create($request->validated() + [
-                'animal_id' => $appointment->animal_id,
-                'appointment_id' => $appointment->getKey(),
-                'veterinarian_id' => $request->user()->id,
-            ]);
+        // Les champs du formulaire, plus les trois liens que le formulaire n'a
+        // pas le droit de choisir lui-même.
+        $data = $request->validated();
+        $data['animal_id'] = $appointment->animal_id;
+        $data['appointment_id'] = $appointment->id;
+        $data['veterinarian_id'] = $request->user()->id;
 
-            // §7 : la consultation effectuée clôt le rendez-vous, qui devient
-            // immuable — ni déplacement, ni annulation, ni second compte rendu
-            // ne sont possibles ensuite.
-            $appointment->update(['status' => AppointmentStatus::Completed]);
+        $record = MedicalRecord::create($data);
 
-            return $record;
-        });
+        // §7 : la consultation faite clôt le rendez-vous.
+        $appointment->update(['status' => AppointmentStatus::Completed]);
 
-        // US-28 : le propriétaire suit l'état de son rendez-vous.
-        $appointment->refresh()->loadMissing('animal.user');
-        $appointment->owner()?->notify(new AppointmentStatusChanged($appointment));
+        // US-28 : le propriétaire est prévenu du changement d'état.
+        $owner = $appointment->owner();
+
+        if ($owner !== null) {
+            $owner->notify(new AppointmentStatusChanged($appointment));
+        }
 
         return redirect()
             ->route('animals.medical-record', $record->animal_id)
@@ -91,8 +92,8 @@ class MedicalRecordController extends Controller
     {
         $this->ensureCanAmend($request->user(), $medicalRecord);
 
-        // Corriger le suivi médical ne rouvre pas le rendez-vous : celui-ci
-        // reste terminé (§7).
+        // Corriger le compte rendu ne rouvre pas le rendez-vous : il reste
+        // terminé (§7).
         $medicalRecord->update($request->validated());
 
         return redirect()
@@ -101,37 +102,37 @@ class MedicalRecordController extends Controller
     }
 
     /**
-     * Epic 7 : la rédaction du dossier médical est réservée au vétérinaire, et
-     * un rendez-vous terminé ou annulé n'accepte plus de compte rendu.
+     * Epic 7 : seul un vétérinaire écrit dans le dossier médical, et un
+     * rendez-vous terminé ou annulé n'accepte plus de compte rendu.
      */
     private function ensureCanRecordConsultation(?User $user, Appointment $appointment): void
     {
-        abort_unless(
-            $user !== null && ($user->isVeterinarian() || $user->isAdmin()),
-            403,
-            'Seul un vétérinaire peut rédiger un compte rendu de consultation.'
-        );
+        if ($user === null || (! $user->isVeterinarian() && ! $user->isAdmin())) {
+            abort(403, 'Seul un vétérinaire peut rédiger un compte rendu de consultation.');
+        }
 
-        abort_if(
-            $appointment->status === AppointmentStatus::Completed,
-            403,
-            'Ce rendez-vous est déjà terminé : son compte rendu ne peut plus être ressaisi.'
-        );
+        if ($appointment->status === AppointmentStatus::Completed) {
+            abort(403, 'Ce rendez-vous est déjà terminé : son compte rendu ne peut plus être ressaisi.');
+        }
 
-        abort_if(
-            $appointment->status === AppointmentStatus::Cancelled,
-            403,
-            'Ce rendez-vous a été annulé : aucune consultation ne peut y être rattachée.'
-        );
+        if ($appointment->status === AppointmentStatus::Cancelled) {
+            abort(403, 'Ce rendez-vous a été annulé : aucune consultation ne peut y être rattachée.');
+        }
     }
 
-    /** Un compte rendu n'est corrigeable que par le vétérinaire qui l'a rédigé. */
+    /** Un compte rendu n'est corrigeable que par le vétérinaire qui l'a écrit. */
     private function ensureCanAmend(?User $user, MedicalRecord $record): void
     {
-        abort_unless(
-            $user !== null && ($user->isAdmin() || ($user->isVeterinarian() && $record->veterinarian_id === $user->id)),
-            403,
-            'Seul le vétérinaire auteur du compte rendu peut le modifier.'
-        );
+        if ($user === null) {
+            abort(403, 'Seul le vétérinaire auteur du compte rendu peut le modifier.');
+        }
+
+        if ($user->isAdmin()) {
+            return;
+        }
+
+        if (! $user->isVeterinarian() || $record->veterinarian_id !== $user->id) {
+            abort(403, 'Seul le vétérinaire auteur du compte rendu peut le modifier.');
+        }
     }
 }

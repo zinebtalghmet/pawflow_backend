@@ -7,20 +7,20 @@ use App\Http\Requests\StoreAvailabilityRequest;
 use App\Http\Requests\UpdateAvailabilityRequest;
 use App\Models\Availability;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /**
  * Epic 5 — Gestion des disponibilités (US-18, US-19).
  *
- * Un vétérinaire déclare, pour chaque jour de la semaine, la plage sur laquelle
- * il consulte et la durée d'un créneau. Ces horaires servent de base au calcul
- * des créneaux libres du planning (§5).
+ * Un vétérinaire déclare, pour chaque jour de la semaine, les heures pendant
+ * lesquelles il consulte et la durée d'un créneau. Ces horaires servent ensuite
+ * à calculer les créneaux libres du planning (§5).
  *
- * Accès : vétérinaire ou administrateur uniquement. Un propriétaire n'a rien à
- * faire ici, d'où le contrôle explicite en tête de chaque action.
+ * Accès : vétérinaire ou administrateur uniquement, d'où le contrôle en tête de
+ * chaque action.
  */
 class AvailabilityController extends Controller
 {
@@ -29,25 +29,37 @@ class AvailabilityController extends Controller
     {
         $user = $this->authorizeVeterinarian($request);
 
-        $availabilities = Availability::query()
-            ->with('veterinarian')
-            ->unless($user->isAdmin(), fn ($query) => $query->forVeterinarian($user->id))
-            ->get()
-            // Le tri se fait en PHP : « day_of_week » est une énumération dont
-            // l'ordre alphabétique ne correspond pas à l'ordre de la semaine.
-            ->sortBy(fn (Availability $availability) => $availability->start_time)
-            ->values();
+        $query = Availability::query()->with('veterinarian');
+
+        // Un vétérinaire ne voit que ses horaires, l'admin voit ceux de tous.
+        if (! $user->isAdmin()) {
+            $query->forVeterinarian($user->id);
+        }
+
+        $availabilities = $query->orderBy('start_time')->get();
+
+        // On range les horaires par jour, et on compte au passage ceux qui sont
+        // actifs ainsi que le nombre total de créneaux de la semaine.
+        $availabilitiesByDay = [];
+        $activeCount = 0;
+        $weeklySlots = 0;
+
+        foreach ($availabilities as $availability) {
+            $day = $availability->day_of_week->value;
+            $availabilitiesByDay[$day][] = $availability;
+
+            if ($availability->is_active) {
+                $activeCount = $activeCount + 1;
+                $weeklySlots = $weeklySlots + $availability->slotCount();
+            }
+        }
 
         return view('availabilities.index', [
             'days' => DayOfWeek::cases(),
-            'availabilitiesByDay' => $availabilities->groupBy(
-                fn (Availability $availability) => $availability->day_of_week->value
-            ),
+            'availabilitiesByDay' => $availabilitiesByDay,
             'isAdmin' => $user->isAdmin(),
-            'activeCount' => $availabilities->where('is_active', true)->count(),
-            'weeklySlots' => $availabilities
-                ->where('is_active', true)
-                ->sum(fn (Availability $availability) => $availability->slotCount()),
+            'activeCount' => $activeCount,
+            'weeklySlots' => $weeklySlots,
         ]);
     }
 
@@ -65,21 +77,21 @@ class AvailabilityController extends Controller
     /** US-18 : enregistrer l'horaire. */
     public function store(StoreAvailabilityRequest $request): RedirectResponse
     {
-        $availability = Availability::create([
-            ...$request->validated(),
-            // Jamais depuis le formulaire pour un vétérinaire : c'est toujours
-            // l'utilisateur authentifié qui est rattaché à l'horaire.
-            'veterinarian_id' => $request->veterinarianId(),
-        ]);
+        $data = $request->validated();
+
+        // Pour un vétérinaire, l'horaire est toujours rattaché à son propre
+        // compte : le formulaire ne peut pas désigner quelqu'un d'autre.
+        $data['veterinarian_id'] = $request->veterinarianId();
+
+        $availability = Availability::create($data);
+
+        $day = $availability->day_of_week->label();
+        $slots = $availability->slotCount();
+        $duration = $availability->consultation_duration;
 
         return redirect()
             ->route('availabilities.index')
-            ->with('status', sprintf(
-                'Disponibilité du %s enregistrée (%d créneaux de %d minutes).',
-                $availability->day_of_week->label(),
-                $availability->slotCount(),
-                $availability->consultation_duration,
-            ));
+            ->with('status', "Disponibilité du {$day} enregistrée ({$slots} créneaux de {$duration} minutes).");
     }
 
     /** US-19 : formulaire de modification. */
@@ -124,7 +136,13 @@ class AvailabilityController extends Controller
     {
         $user = $request->user();
 
-        abort_unless($user !== null && ($user->isVeterinarian() || $user->isAdmin()), 403);
+        if ($user === null) {
+            abort(403);
+        }
+
+        if (! $user->isVeterinarian() && ! $user->isAdmin()) {
+            abort(403);
+        }
 
         return $user;
     }
@@ -134,16 +152,18 @@ class AvailabilityController extends Controller
     {
         $user = $this->authorizeVeterinarian($request);
 
-        abort_unless($user->isAdmin() || $availability->veterinarian_id === $user->id, 403);
+        if (! $user->isAdmin() && $availability->veterinarian_id !== $user->id) {
+            abort(403);
+        }
 
         return $user;
     }
 
-    /** Liste proposée à l'administrateur, qui saisit pour le compte d'un vétérinaire. */
+    /** Liste proposée à l'administrateur, qui saisit pour un vétérinaire. */
     private function selectableVeterinarians(User $user): Collection
     {
         if (! $user->isAdmin()) {
-            return collect();
+            return new Collection;
         }
 
         return User::query()

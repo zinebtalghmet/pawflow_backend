@@ -14,9 +14,9 @@ use Illuminate\View\View;
  * Epic 2 — Gestion des animaux (US-05 → US-09).
  *
  * Règle métier §7 : le propriétaire n'accède qu'à ses propres animaux. Le
- * rattachement se fait toujours depuis l'utilisateur authentifié, jamais depuis
- * le formulaire. Le vétérinaire dispose d'un accès en lecture pour préparer ses
- * consultations (voir AnimalPolicy).
+ * rattachement se fait toujours depuis l'utilisateur connecté, jamais depuis le
+ * formulaire. Le vétérinaire a un accès en lecture pour préparer ses
+ * consultations (les règles exactes sont dans app/Policies/AnimalPolicy.php).
  */
 class AnimalController extends Controller
 {
@@ -30,12 +30,18 @@ class AnimalController extends Controller
         $user = $request->user();
         $seesEverything = $user->isVeterinarian() || $user->isAdmin();
 
-        $animals = Animal::query()
-            ->unless($seesEverything, fn ($query) => $query->where('user_id', $user->id))
-            ->with('user')
-            ->withCount(['medicalRecords', 'vaccinations', 'appointments'])
-            ->orderBy('name')
-            ->get();
+        $query = Animal::query();
+
+        // Un propriétaire ne voit que ses animaux ; le vétérinaire voit tout.
+        if (! $seesEverything) {
+            $query->where('user_id', $user->id);
+        }
+
+        $query->with('user');
+        $query->withCount(['medicalRecords', 'vaccinations', 'appointments']);
+        $query->orderBy('name');
+
+        $animals = $query->get();
 
         return view('animals.index', [
             'animals' => $animals,
@@ -51,11 +57,11 @@ class AnimalController extends Controller
         return view('animals.create');
     }
 
-    /** US-05 : enregistrer l'animal (rattaché à l'utilisateur authentifié). */
+    /** US-05 : enregistrer l'animal (rattaché à l'utilisateur connecté). */
     public function store(StoreAnimalRequest $request): RedirectResponse
     {
-        // Le user_id vient de la session, pas de la requête : impossible de créer
-        // un animal au nom d'un autre propriétaire.
+        // Le user_id vient de la session, pas du formulaire : impossible de
+        // créer un animal au nom d'un autre propriétaire.
         $animal = $request->user()->animals()->create($request->validated());
 
         return redirect()
@@ -68,14 +74,18 @@ class AnimalController extends Controller
     {
         $this->authorize('view', $animal);
 
-        $animal->load('user')->loadCount(['medicalRecords', 'vaccinations']);
+        $animal->load('user');
+        $animal->loadCount(['medicalRecords', 'vaccinations']);
+
+        // Les 5 derniers rendez-vous de l'animal.
+        $appointments = $animal->appointments()
+            ->latest('created_at')
+            ->take(5)
+            ->get();
 
         return view('animals.show', [
             'animal' => $animal,
-            'appointments' => $animal->appointments()
-                ->latest('created_at')
-                ->take(5)
-                ->get(),
+            'appointments' => $appointments,
         ]);
     }
 
@@ -115,18 +125,22 @@ class AnimalController extends Controller
     {
         $this->authorize('view', $animal);
 
+        // Du plus récent au plus ancien : le dernier passage en premier.
+        $records = $animal->medicalRecords()
+            ->with('veterinarian')
+            ->latestFirst()
+            ->orderByDesc('id')
+            ->get();
+
+        $vaccinations = $animal->vaccinations()
+            ->with('veterinarian')
+            ->orderByDesc('vaccination_date')
+            ->get();
+
         return view('animals.medical-record', [
             'animal' => $animal,
-            // Du plus récent au plus ancien : le dernier passage en premier.
-            'records' => $animal->medicalRecords()
-                ->with('veterinarian')
-                ->latestFirst()
-                ->orderByDesc('id')
-                ->get(),
-            'vaccinations' => $animal->vaccinations()
-                ->with('veterinarian')
-                ->orderByDesc('vaccination_date')
-                ->get(),
+            'records' => $records,
+            'vaccinations' => $vaccinations,
         ]);
     }
 }

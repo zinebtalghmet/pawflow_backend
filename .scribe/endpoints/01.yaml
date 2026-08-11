@@ -1,0 +1,405 @@
+name: Rendez-vous
+description: |-
+
+  Demandes de rendez-vous et analyse IA (Epics 3 et 4).
+
+  Le propriétaire décrit le motif ; il ne choisit ni le vétérinaire ni le
+  créneau. L'analyse est asynchrone : la création répond 202 Accepted et le
+  triage est traité en file d'attente.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/appointments
+    metadata:
+      custom: []
+      groupName: Rendez-vous
+      groupDescription: |-
+
+        Demandes de rendez-vous et analyse IA (Epics 3 et 4).
+
+        Le propriétaire décrit le motif ; il ne choisit ni le vétérinaire ni le
+        créneau. L'analyse est asynchrone : la création répond 202 Accepted et le
+        triage est traité en file d'attente.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Lister les rendez-vous'
+      description: |-
+        Un propriétaire ne voit que les rendez-vous de ses animaux, un
+        vétérinaire ceux qui lui sont assignés, un administrateur tous.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      status:
+        custom: []
+        name: status
+        description: 'Filtrer par statut.'
+        required: false
+        example: confirmed
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      priority:
+        custom: []
+        name: priority
+        description: 'Filtrer par priorité.'
+        required: false
+        example: emergency
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      status: confirmed
+      priority: emergency
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/appointments
+    metadata:
+      custom: []
+      groupName: Rendez-vous
+      groupDescription: |-
+
+        Demandes de rendez-vous et analyse IA (Epics 3 et 4).
+
+        Le propriétaire décrit le motif ; il ne choisit ni le vétérinaire ni le
+        créneau. L'analyse est asynchrone : la création répond 202 Accepted et le
+        triage est traité en file d'attente.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Demander un rendez-vous'
+      description: |-
+        Crée la demande et met l'analyse IA en file d'attente. La réponse est
+        **202 Accepted** : le triage et l'attribution du créneau ne sont pas
+        terminés quand la requête se termine. Interrogez ensuite
+        `GET /api/v1/appointments/{appointment}` pour suivre l'avancement.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      animal_id:
+        custom: []
+        name: animal_id
+        description: "L'animal concerné, qui doit vous appartenir."
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      reason:
+        custom: []
+        name: reason
+        description: "Description du problème, 10 caractères minimum. C'est ce texte qui est analysé."
+        required: true
+        example: 'Mon chien boite de la patte arrière depuis deux jours.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      preferred_date:
+        custom: []
+        name: preferred_date
+        description: 'Date souhaitée, honorée si la priorité le permet.'
+        required: false
+        example: '2026-08-20'
+        type: date
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      animal_id: 1
+      reason: 'Mon chien boite de la patte arrière depuis deux jours.'
+      preferred_date: '2026-08-20'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 202
+        content: '{"success":true,"message":"Demande reçue, analyse en cours","data":{"id":12,"status":"pending_analysis","priority":null,"veterinarian_id":null,"scheduled_date":null}}'
+        headers: []
+        description: 'Demande acceptée'
+      -
+        custom: []
+        status: 422
+        content: '{"message":"Cet animal ne fait pas partie de vos animaux.","errors":{"animal_id":["Cet animal ne fait pas partie de vos animaux."]}}'
+        headers: []
+        description: "Animal d'un autre propriétaire"
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/appointments/{appointment_id}'
+    metadata:
+      custom: []
+      groupName: Rendez-vous
+      groupDescription: |-
+
+        Demandes de rendez-vous et analyse IA (Epics 3 et 4).
+
+        Le propriétaire décrit le motif ; il ne choisit ni le vétérinaire ni le
+        créneau. L'analyse est asynchrone : la création répond 202 Accepted et le
+        triage est traité en file d'attente.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Afficher un rendez-vous'
+      description: |-
+        Inclut l'analyse IA lorsqu'elle est terminée : symptômes extraits,
+        drapeaux rouges, gravité, priorité proposée et justification.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      appointment_id:
+        custom: []
+        name: appointment_id
+        description: 'The ID of the appointment.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      appointment:
+        custom: []
+        name: appointment
+        description: "L'identifiant du rendez-vous."
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      appointment_id: 1
+      appointment: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/appointments/{appointment_id}'
+    metadata:
+      custom: []
+      groupName: Rendez-vous
+      groupDescription: |-
+
+        Demandes de rendez-vous et analyse IA (Epics 3 et 4).
+
+        Le propriétaire décrit le motif ; il ne choisit ni le vétérinaire ni le
+        créneau. L'analyse est asynchrone : la création répond 202 Accepted et le
+        triage est traité en file d'attente.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Modifier la priorité'
+      description: |-
+        Réservé au vétérinaire (US-17). L'analyse produite par l'IA n'est jamais
+        réécrite : seule la priorité de travail du rendez-vous change, avec la
+        trace de qui l'a modifiée et quand.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      appointment_id:
+        custom: []
+        name: appointment_id
+        description: 'The ID of the appointment.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      appointment:
+        custom: []
+        name: appointment
+        description: "L'identifiant du rendez-vous."
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      appointment_id: 1
+      appointment: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      priority:
+        custom: []
+        name: priority
+        description: 'Niveau retenu : routine, priority ou emergency.'
+        required: true
+        example: emergency
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      priority: emergency
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 403
+        content: '{"message":"This action is unauthorized."}'
+        headers: []
+        description: 'Rendez-vous terminé'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/appointments/{appointment_id}'
+    metadata:
+      custom: []
+      groupName: Rendez-vous
+      groupDescription: |-
+
+        Demandes de rendez-vous et analyse IA (Epics 3 et 4).
+
+        Le propriétaire décrit le motif ; il ne choisit ni le vétérinaire ni le
+        créneau. L'analyse est asynchrone : la création répond 202 Accepted et le
+        triage est traité en file d'attente.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Annuler un rendez-vous'
+      description: 'Libère le créneau. Un rendez-vous terminé ne peut pas être annulé.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      appointment_id:
+        custom: []
+        name: appointment_id
+        description: 'The ID of the appointment.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      appointment:
+        custom: []
+        name: appointment
+        description: "L'identifiant du rendez-vous."
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      appointment_id: 1
+      appointment: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

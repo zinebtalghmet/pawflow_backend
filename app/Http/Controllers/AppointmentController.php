@@ -8,12 +8,11 @@ use App\Http\Requests\StoreAppointmentRequest;
 use App\Jobs\AnalyzeAppointmentJob;
 use App\Models\Appointment;
 use App\Models\TriageAssessment;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -22,7 +21,7 @@ use Illuminate\View\View;
  * Epic 4 — Analyse IA (US-15 → US-17)
  *
  * Rappels du cahier des charges :
- *  - store() répond 202 Accepted et déclenche l'analyse en file d'attente : le
+ *  - store() répond 202 Accepted et lance l'analyse en file d'attente : le
  *    propriétaire ne choisit ni vétérinaire ni créneau (§5).
  *  - La priorité proposée par l'IA est modifiable par le vétérinaire (US-17),
  *    mais l'analyse d'origine (TriageAssessment) n'est jamais réécrite (§7).
@@ -45,25 +44,17 @@ class AppointmentController extends Controller
 
         if ($user->isVeterinarian()) {
             // Ses rendez-vous, plus les demandes pas encore attribuées.
-            $query->where(fn ($builder) => $builder
-                ->where('veterinarian_id', $user->id)
-                ->orWhereNull('veterinarian_id'));
+            $query->where('veterinarian_id', $user->id);
+            $query->orWhereNull('veterinarian_id');
         } elseif (! $user->isAdmin()) {
-            $query->whereIn('animal_id', $user->animals()->select('id'));
+            // Un propriétaire ne voit que les rendez-vous de ses animaux.
+            $query->whereIn('animal_id', $user->animals()->pluck('id'));
         }
 
         $appointments = $query->get();
 
         if ($isVeterinarian) {
-            // US-21 : les demandes à traiter puis les urgences remontent en tête.
-            $appointments = $appointments
-                ->sortBy(fn (Appointment $appointment) => [
-                    $appointment->status === AppointmentStatus::PendingAnalysis ? 0 : 1,
-                    -($appointment->priority?->weight() ?? 0),
-                    $appointment->scheduled_date?->toDateString() ?? '9999-12-31',
-                    (string) $appointment->scheduled_time,
-                ])
-                ->values();
+            $appointments = $this->sortForVeterinarian($appointments);
         }
 
         return view('appointments.index', [
@@ -83,34 +74,31 @@ class AppointmentController extends Controller
     }
 
     /**
-     * US-10 : crée la demande puis dispatche l'analyse IA.
+     * US-10 : crée la demande puis lance l'analyse IA.
      *
-     * §5 : la réponse est 202 Accepted — le traitement n'est pas terminé quand
-     * la requête se termine. En navigation classique on redirige vers la fiche,
-     * qui affiche l'écran « analyse en cours » (US-11).
+     * §5 : la réponse est 202 Accepted — le traitement n'est pas fini quand la
+     * requête se termine. En navigation normale on redirige vers la fiche, qui
+     * affiche l'écran « analyse en cours » (US-11).
      */
     public function store(StoreAppointmentRequest $request): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
 
-        $appointment = DB::transaction(function () use ($data): Appointment {
-            $appointment = Appointment::create([
-                'animal_id' => $data['animal_id'],
-                'reason' => $data['reason'],
-                'preferred_date' => $data['preferred_date'] ?? null,
-                'requested_at' => now(),
-                'status' => AppointmentStatus::PendingAnalysis,
-            ]);
+        $appointment = Appointment::create([
+            'animal_id' => $data['animal_id'],
+            'reason' => $data['reason'],
+            'preferred_date' => $data['preferred_date'] ?? null,
+            'requested_at' => now(),
+            'status' => AppointmentStatus::PendingAnalysis,
+        ]);
 
-            // US-11 : l'analyse existe dès la création, à l'état « pending », pour
-            // que le suivi d'avancement ait toujours quelque chose à renvoyer.
-            $appointment->triageAssessment()->create([
-                'status' => TriageAssessment::STATUS_PENDING,
-            ]);
+        // US-11 : l'analyse existe dès la création, à l'état « pending », pour
+        // que le suivi d'avancement ait toujours quelque chose à renvoyer.
+        $appointment->triageAssessment()->create([
+            'status' => TriageAssessment::STATUS_PENDING,
+        ]);
 
-            return $appointment;
-        });
-
+        // L'analyse IA part en file d'attente : elle ne bloque pas la réponse.
         AnalyzeAppointmentJob::dispatch($appointment);
 
         if ($request->expectsJson()) {
@@ -119,7 +107,7 @@ class AppointmentController extends Controller
                 'appointment_id' => $appointment->id,
                 'status' => $appointment->status->value,
                 'status_url' => route('appointments.analysis-status', $appointment),
-            ], Response::HTTP_ACCEPTED);
+            ], 202);
         }
 
         return redirect()
@@ -143,8 +131,8 @@ class AppointmentController extends Controller
     /**
      * US-11 : état d'avancement de l'analyse IA.
      *
-     * Point d'entrée du polling de la vue « analyse en cours ». Tant que
-     * l'analyse tourne, la réponse reste 202 Accepted.
+     * La page « analyse en cours » appelle cette adresse toutes les quelques
+     * secondes. Tant que l'analyse tourne, la réponse reste 202 Accepted.
      */
     public function analysisStatus(Request $request, Appointment $appointment): JsonResponse|RedirectResponse
     {
@@ -155,23 +143,53 @@ class AppointmentController extends Controller
         }
 
         $assessment = $appointment->triageAssessment;
-        $status = $assessment?->status ?? TriageAssessment::STATUS_PENDING;
-        $finished = in_array($status, [TriageAssessment::STATUS_COMPLETED, TriageAssessment::STATUS_FAILED], true);
+
+        $analysisStatus = TriageAssessment::STATUS_PENDING;
+        $errorMessage = null;
+
+        if ($assessment !== null) {
+            $analysisStatus = $assessment->status;
+            $errorMessage = $assessment->error_message;
+        }
+
+        $completed = $analysisStatus === TriageAssessment::STATUS_COMPLETED;
+        $failed = $analysisStatus === TriageAssessment::STATUS_FAILED;
+        $finished = $completed || $failed;
+
+        // 200 quand c'est fini, 202 tant que l'analyse tourne encore.
+        $httpCode = 202;
+        if ($finished) {
+            $httpCode = 200;
+        }
+
+        $priority = null;
+        $priorityLabel = null;
+
+        if ($appointment->priority !== null) {
+            $priority = $appointment->priority->value;
+            $priorityLabel = $appointment->priority->label();
+        }
+
+        $scheduledDate = null;
+
+        if ($appointment->scheduled_date !== null) {
+            $scheduledDate = $appointment->scheduled_date->toDateString();
+        }
 
         return response()->json([
-            'analysis_status' => $status,
+            'analysis_status' => $analysisStatus,
             'finished' => $finished,
-            'completed' => $status === TriageAssessment::STATUS_COMPLETED,
-            'failed' => $status === TriageAssessment::STATUS_FAILED,
-            'error_message' => $assessment?->error_message,
+            'completed' => $completed,
+            'failed' => $failed,
+            'error_message' => $errorMessage,
             'status' => $appointment->status->value,
             'status_label' => $appointment->status->label(),
-            'priority' => $appointment->priority?->value,
-            'priority_label' => $appointment->priority?->label(),
-            'scheduled_date' => $appointment->scheduled_date?->toDateString(),
+            'priority' => $priority,
+            'priority_label' => $priorityLabel,
+            'scheduled_date' => $scheduledDate,
             'scheduled_time' => $appointment->scheduled_time,
             'redirect_url' => route('appointments.show', $appointment),
-        ], $finished ? Response::HTTP_OK : Response::HTTP_ACCEPTED);
+        ], $httpCode);
     }
 
     /** US-13 : accepter le créneau proposé. */
@@ -202,8 +220,8 @@ class AppointmentController extends Controller
             'cancellation_reason' => ['nullable', 'string', 'max:500'],
         ], [], ['cancellation_reason' => "motif d'annulation"]);
 
-        // Le créneau est libéré mécaniquement : le scope scheduled() exclut les
-        // rendez-vous annulés, donc SlotAllocator peut le réattribuer.
+        // Le créneau se libère tout seul : les rendez-vous annulés sont exclus
+        // du planning, donc la place peut être réattribuée.
         $appointment->update([
             'status' => AppointmentStatus::Cancelled,
             'cancelled_at' => now(),
@@ -231,8 +249,8 @@ class AppointmentController extends Controller
     /**
      * US-17 : le vétérinaire garde la décision finale sur la priorité.
      *
-     * §7 : seul le rendez-vous est modifié. Le TriageAssessment n'est jamais
-     * réécrit — la proposition de l'IA reste auditable telle qu'elle a été faite.
+     * §7 : seul le rendez-vous change. Le TriageAssessment n'est jamais
+     * réécrit — la proposition de l'IA reste consultable telle quelle.
      */
     public function updatePriority(Request $request, Appointment $appointment): RedirectResponse
     {
@@ -243,15 +261,66 @@ class AppointmentController extends Controller
         ], [], ['priority' => 'priorité']);
 
         $appointment->update([
-            'priority' => Priority::from($validated['priority']),
+            'priority' => $validated['priority'],
             'priority_overridden_by' => $request->user()->id,
             'priority_overridden_at' => now(),
         ]);
 
-        // Le créneau n'est volontairement pas recalculé : déplacer un rendez-vous
-        // relève du planning du vétérinaire (US-22), pas de l'automatisme.
+        // Le créneau n'est pas recalculé : déplacer un rendez-vous est une
+        // décision du vétérinaire (US-22), pas un automatisme.
         return redirect()
             ->route('appointments.triage', $appointment)
             ->with('status', 'priority-updated');
+    }
+
+    /**
+     * US-21 : l'ordre de la file d'attente du vétérinaire.
+     *
+     * D'abord les demandes encore à analyser, ensuite les urgences, enfin les
+     * rendez-vous les plus proches dans le temps. Pour trier sur plusieurs
+     * critères à la fois, on fabrique une clé de tri texte par rendez-vous
+     * (exemple : « 0-0-2026-08-11-09:00-0003 ») et on trie sur cette clé.
+     */
+    private function sortForVeterinarian(Collection $appointments): Collection
+    {
+        $sorted = [];
+        $position = 0;
+
+        foreach ($appointments as $appointment) {
+            // 0 = demande encore à analyser (elle passe devant), 1 = le reste.
+            $toHandle = '1';
+
+            if ($appointment->status === AppointmentStatus::PendingAnalysis) {
+                $toHandle = '0';
+            }
+
+            // Urgence (poids 3) donne 0 : elle remonte en tête. Sans priorité
+            // on obtient 3 : le rendez-vous part à la fin.
+            $priorityOrder = 3;
+
+            if ($appointment->priority !== null) {
+                $priorityOrder = 3 - $appointment->priority->weight();
+            }
+
+            $date = '9999-12-31';
+
+            if ($appointment->scheduled_date !== null) {
+                $date = $appointment->scheduled_date->toDateString();
+            }
+
+            $time = (string) $appointment->scheduled_time;
+
+            // La position en fin de clé conserve l'ordre de départ quand deux
+            // rendez-vous ont exactement les mêmes critères.
+            $key = $toHandle.'-'.$priorityOrder.'-'.$date.'-'.$time.'-'
+                .str_pad((string) $position, 4, '0', STR_PAD_LEFT);
+
+            $sorted[$key] = $appointment;
+            $position = $position + 1;
+        }
+
+        ksort($sorted);
+
+        return new Collection(array_values($sorted));
     }
 }

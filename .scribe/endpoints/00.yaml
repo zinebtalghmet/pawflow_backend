@@ -1,0 +1,495 @@
+name: Animaux
+description: |-
+
+  Gestion des animaux d'un propriétaire (Epic 2).
+
+  Un propriétaire ne voit et ne modifie que ses propres animaux. Un
+  vétérinaire accède en lecture à l'ensemble du cabinet pour préparer ses
+  consultations.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/animals
+    metadata:
+      custom: []
+      groupName: Animaux
+      groupDescription: |-
+
+        Gestion des animaux d'un propriétaire (Epic 2).
+
+        Un propriétaire ne voit et ne modifie que ses propres animaux. Un
+        vétérinaire accède en lecture à l'ensemble du cabinet pour préparer ses
+        consultations.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Lister les animaux'
+      description: |-
+        Renvoie les animaux du propriétaire authentifié. Pour un vétérinaire ou
+        un administrateur, renvoie ceux de tout le cabinet.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"Success","data":[{"id":1,"user_id":2,"name":"Rex","species":"chien","breed":"Berger allemand","gender":"male","birth_date":"2022-05-02","weight":"32.40","notes":null}]}'
+        headers: []
+        description: Succès
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/animals
+    metadata:
+      custom: []
+      groupName: Animaux
+      groupDescription: |-
+
+        Gestion des animaux d'un propriétaire (Epic 2).
+
+        Un propriétaire ne voit et ne modifie que ses propres animaux. Un
+        vétérinaire accède en lecture à l'ensemble du cabinet pour préparer ses
+        consultations.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Enregistrer un animal'
+      description: |-
+        Le propriétaire est toujours l'utilisateur authentifié : il n'est pas
+        accepté depuis la requête.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Le champ value ne peut pas contenir plus de 255 caractères.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      species:
+        custom: []
+        name: species
+        description: 'Le champ value ne peut pas contenir plus de 255 caractères.'
+        required: true
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      breed:
+        custom: []
+        name: breed
+        description: 'Le champ value ne peut pas contenir plus de 255 caractères.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      gender:
+        custom: []
+        name: gender
+        description: ''
+        required: false
+        example: female
+        type: string
+        enumValues:
+          - male
+          - female
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      birth_date:
+        custom: []
+        name: birth_date
+        description: "Le champ value n'est pas une date valide. Le champ value doit être une date antérieure ou égale au <code>today</code>."
+        required: false
+        example: '2022-09-02'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      weight:
+        custom: []
+        name: weight
+        description: 'Le champ value doit être au moins 0. Le champ value ne peut pas être supérieur à 999.99.'
+        required: false
+        example: 22
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      notes:
+        custom: []
+        name: notes
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      name: b
+      species: 'n'
+      breed: g
+      gender: female
+      birth_date: '2022-09-02'
+      weight: 22
+      notes: architecto
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"Animal créé avec succès","data":{"id":3,"user_id":2,"name":"Mia","species":"chat"}}'
+        headers: []
+        description: Créé
+      -
+        custom: []
+        status: 422
+        content: '{"message":"Le champ nom est obligatoire.","errors":{"name":["Le champ nom est obligatoire."]}}'
+        headers: []
+        description: Validation
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/animals/{animal_id}'
+    metadata:
+      custom: []
+      groupName: Animaux
+      groupDescription: |-
+
+        Gestion des animaux d'un propriétaire (Epic 2).
+
+        Un propriétaire ne voit et ne modifie que ses propres animaux. Un
+        vétérinaire accède en lecture à l'ensemble du cabinet pour préparer ses
+        consultations.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Afficher un animal'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      animal_id:
+        custom: []
+        name: animal_id
+        description: 'The ID of the animal.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      animal:
+        custom: []
+        name: animal
+        description: "L'identifiant de l'animal."
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      animal_id: 1
+      animal: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 401
+        content: '{"message":"Unauthenticated."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
+      -
+        custom: []
+        status: 403
+        content: '{"message":"This action is unauthorized."}'
+        headers: []
+        description: "Animal d'un autre propriétaire"
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/animals/{animal_id}'
+    metadata:
+      custom: []
+      groupName: Animaux
+      groupDescription: |-
+
+        Gestion des animaux d'un propriétaire (Epic 2).
+
+        Un propriétaire ne voit et ne modifie que ses propres animaux. Un
+        vétérinaire accède en lecture à l'ensemble du cabinet pour préparer ses
+        consultations.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Modifier un animal'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      animal_id:
+        custom: []
+        name: animal_id
+        description: 'The ID of the animal.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      animal:
+        custom: []
+        name: animal
+        description: "L'identifiant de l'animal."
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      animal_id: 1
+      animal: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        custom: []
+        name: name
+        description: 'Le champ value ne peut pas contenir plus de 255 caractères.'
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      species:
+        custom: []
+        name: species
+        description: 'Le champ value ne peut pas contenir plus de 255 caractères.'
+        required: true
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      breed:
+        custom: []
+        name: breed
+        description: 'Le champ value ne peut pas contenir plus de 255 caractères.'
+        required: false
+        example: g
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      gender:
+        custom: []
+        name: gender
+        description: ''
+        required: false
+        example: female
+        type: string
+        enumValues:
+          - male
+          - female
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      birth_date:
+        custom: []
+        name: birth_date
+        description: "Le champ value n'est pas une date valide. Le champ value doit être une date antérieure ou égale au <code>today</code>."
+        required: false
+        example: '2022-09-02'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      weight:
+        custom: []
+        name: weight
+        description: 'Le champ value doit être au moins 0. Le champ value ne peut pas être supérieur à 999.99.'
+        required: false
+        example: 22
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      notes:
+        custom: []
+        name: notes
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      name: b
+      species: 'n'
+      breed: g
+      gender: female
+      birth_date: '2022-09-02'
+      weight: 22
+      notes: architecto
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/animals/{animal_id}'
+    metadata:
+      custom: []
+      groupName: Animaux
+      groupDescription: |-
+
+        Gestion des animaux d'un propriétaire (Epic 2).
+
+        Un propriétaire ne voit et ne modifie que ses propres animaux. Un
+        vétérinaire accède en lecture à l'ensemble du cabinet pour préparer ses
+        consultations.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Supprimer un animal'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      animal_id:
+        custom: []
+        name: animal_id
+        description: 'The ID of the animal.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      animal:
+        custom: []
+        name: animal
+        description: "L'identifiant de l'animal."
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      animal_id: 1
+      animal: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

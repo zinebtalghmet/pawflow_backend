@@ -1,58 +1,211 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PawFlow AI
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Plateforme de gestion d'un cabinet vétérinaire avec triage assisté par IA.**
 
-## About Laravel
+Les cabinets vétérinaires reçoivent leurs demandes de rendez-vous par téléphone ou par
+messagerie. Rien ne distingue une vaccination de routine d'une urgence vitale tant qu'un humain
+n'a pas lu le message : la priorisation est manuelle, lente, et dépend de qui décroche.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+PawFlow AI laisse le propriétaire décrire le problème de son animal en texte libre. Une IA
+analyse le motif, en extrait les symptômes et les drapeaux rouges, et propose un niveau de
+priorité. Le système attribue alors un créneau selon ce niveau.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+> **L'IA ne décide jamais.** Elle propose. Sa proposition est conservée telle quelle comme trace
+> d'audit, et le vétérinaire garde la décision finale.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Le parcours, en une minute
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Le propriétaire écrit : *« Mon chien a été renversé par une voiture il y a une heure. Il saigne
+   de la patte arrière et respire très difficilement. »*
+2. L'application répond **202 Accepted** et met l'analyse en file d'attente — l'appel à l'IA prend
+   3 à 6 secondes et ne peut pas bloquer la requête HTTP.
+3. L'IA renvoie une sortie **structurée** (schéma JSON imposé) :
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   | | |
+   |---|---|
+   | Symptômes | hémorragie de la patte arrière, détresse respiratoire |
+   | Drapeaux rouges | hémorragie, détresse respiratoire |
+   | Gravité | 95 / 100 |
+   | Priorité proposée | **Urgence** |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+4. Le système attribue un créneau **le jour même** et notifie le vétérinaire.
 
-## Agentic Development
+Mesuré de bout en bout : **2,7 secondes**.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
+
+## Règles d'attribution
+
+| Priorité | Signification | Délai |
+|---|---|---|
+| `routine` | Vaccination, contrôle, suivi | Prochain créneau libre |
+| `priority` | Souffrance nette, état qui se dégrade | Sous 48 h |
+| `emergency` | Pronostic vital engagé | Le jour même |
+
+Une urgence n'est jamais repoussée : si la journée est pleine, le système assume un surbooking
+plutôt que de reporter au lendemain.
+
+---
+
+## Stack
+
+| | |
+|---|---|
+| Backend | Laravel 13, PHP 8.4 |
+| Interface | Blade, Tailwind CSS, Alpine.js |
+| Authentification | Laravel Breeze (session) + Sanctum (jetons API) |
+| Base de données | MySQL |
+| IA | SDK `laravel/ai`, fournisseur Groq, modèle `openai/gpt-oss-120b`, sortie structurée |
+| Asynchrone | File d'attente Laravel + tâches planifiées |
+| Tests | Pest — 188 tests |
+| Documentation API | Scribe |
+| Conteneurisation | Docker multi-étapes + Docker Compose |
+| CI | GitHub Actions |
+
+---
+
+## Démarrage
+
+### Avec Docker
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
+php artisan key:generate
+RUN_SEEDERS=true docker compose up --build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+L'application écoute sur <http://localhost:8080>.
 
-## Contributing
+### En local
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+npm install && npm run build
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
 
-## Code of Conduct
+Dans un second terminal — **indispensable**, sinon les demandes restent bloquées en « analyse
+en cours » :
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan queue:work
+```
 
-## Security Vulnerabilities
+### Configurer l'IA
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Ajoutez votre clé [Groq](https://console.groq.com) au `.env` :
 
-## License
+```env
+AI_PROVIDER=groq
+GROQ_API_KEY=gsk_...
+AI_MODEL=openai/gpt-oss-120b
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> Tous les modèles Groq ne gèrent pas la sortie structurée (`json_schema`) :
+> `llama-3.3-70b-versatile` la refuse, `openai/gpt-oss-120b` fonctionne.
+
+> **Sous Windows**, PHP n'embarque aucun magasin de certificats et tout appel HTTPS échoue.
+> Téléchargez [cacert.pem](https://curl.se/ca/cacert.pem) et renseignez `CURL_CA_BUNDLE` dans
+> le `.env`.
+
+---
+
+## Comptes de démonstration
+
+Mot de passe : `password`
+
+| Email | Rôle |
+|---|---|
+| `vet@pawflow.ai` | Vétérinaire |
+| `owner@pawflow.ai` | Propriétaire |
+| `admin@pawflow.ai` | Administrateur |
+
+---
+
+## Documentation de l'API
+
+Une API REST expose les mêmes ressources aux clients tiers, authentifiée par jetons Sanctum.
+
+```
+http://localhost:8000/docs
+```
+
+Collection Postman et spécification OpenAPI incluses (`/docs.postman`, `/docs.openapi`).
+
+Pour la régénérer après modification des routes :
+
+```bash
+php artisan scribe:generate
+```
+
+---
+
+## Tests
+
+```bash
+php artisan test
+```
+
+188 tests, dont :
+
+- `FoundationTest` — les invariants du socle (schéma, casts, règles métier)
+- `TriageTest` — analyse IA et attribution de créneau, IA simulée
+- `IntegrationTest` — jonctions entre modules (notifications, configuration)
+- `ApiTest` — cloisonnement des données et élévation de privilèges
+
+---
+
+## Architecture
+
+```
+app/
+├── Ai/Agents/TriageAgent.php      Agent d'analyse : prompt + schéma de sortie
+├── Enums/                         Priority, AppointmentStatus, UserRole, DayOfWeek
+├── Jobs/AnalyzeAppointmentJob.php Analyse asynchrone puis attribution du créneau
+├── Services/SlotAllocator.php     Calcul du créneau selon la priorité
+├── Policies/                      Cloisonnement propriétaire / vétérinaire
+└── Http/Controllers/
+    ├── Api/                       API REST (jetons Sanctum)
+    └── *.php                      Interface Blade (session)
+
+routes/web/                        Un fichier par domaine métier
+```
+
+### Le modèle de données en bref
+
+`users` → `animals` → `appointments` → `triage_assessments`
+                   ↘ `vaccinations`   ↘ `medical_records`
+
+`availabilities` porte les horaires de consultation d'un vétérinaire ; c'est la source du calcul
+des créneaux libres.
+
+---
+
+## Choix techniques notables
+
+**L'analyse IA est isolée du rendez-vous.** `triage_assessments` est un journal d'audit qui n'est
+jamais réécrit. Quand le vétérinaire change la priorité, c'est `appointments.priority` qui bouge,
+avec la trace de qui l'a modifiée et quand. La proposition d'origine reste consultable.
+
+**Le rendez-vous n'est jamais perdu.** Si l'IA échoue, l'analyse passe en `failed` avec son message
+d'erreur, la demande reste en `pending_analysis`, et le cabinet la traite manuellement.
+
+**La configuration IA passe par `config()`, jamais `env()`.** L'image Docker exécute
+`config:cache` au démarrage, après quoi Laravel ne lit plus le `.env` : un `env()` hors fichier de
+configuration renverrait `null` et l'analyse échouerait silencieusement.
+
+---
+
+## Périmètre
+
+Couvert : inscription et connexion, gestion des animaux, demandes de rendez-vous, analyse IA,
+attribution automatique de créneau, planning du vétérinaire, dossier médical, carnet de
+vaccination avec rappels, notifications, tableaux de bord.
+
+Hors périmètre : paiement en ligne, téléconsultation, gestion multi-cliniques, achat de
+médicaments.

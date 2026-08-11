@@ -14,10 +14,9 @@ use Illuminate\View\View;
 /**
  * Epic 8 — Vaccination (US-26 ajouter un vaccin, US-27 générer un rappel).
  *
- * Le vétérinaire alimente le carnet, le propriétaire le consulte en lecture
- * seule. Le rappel automatique est porté par la commande planifiée
- * vaccinations:send-reminders, pas par ce contrôleur : ici on ne fait que
- * renseigner la date de rappel qui l'alimente.
+ * Le vétérinaire remplit le carnet, le propriétaire le consulte seulement.
+ * L'envoi automatique du rappel est fait par la commande planifiée
+ * vaccinations:send-reminders : ici on enregistre juste la date de rappel.
  */
 class VaccinationController extends Controller
 {
@@ -31,13 +30,15 @@ class VaccinationController extends Controller
 
         $animal->load('user');
 
+        $vaccinations = $animal->vaccinations()
+            ->with('veterinarian')
+            ->orderByDesc('vaccination_date')
+            ->orderByDesc('id')
+            ->get();
+
         return view('vaccinations.index', [
             'animal' => $animal,
-            'vaccinations' => $animal->vaccinations()
-                ->with('veterinarian')
-                ->orderByDesc('vaccination_date')
-                ->orderByDesc('id')
-                ->get(),
+            'vaccinations' => $vaccinations,
             'canManage' => $this->canManage($request->user()),
         ]);
     }
@@ -45,10 +46,12 @@ class VaccinationController extends Controller
     /** US-26 : enregistrer une vaccination. */
     public function store(StoreVaccinationRequest $request, Animal $animal): RedirectResponse
     {
-        // Le vétérinaire est celui qui a injecté : il vient de la session.
-        $vaccination = $animal->vaccinations()->create($request->validated() + [
-            'veterinarian_id' => $request->user()->id,
-        ]);
+        $data = $request->validated();
+
+        // Le vétérinaire qui a vacciné est celui qui est connecté.
+        $data['veterinarian_id'] = $request->user()->id;
+
+        $vaccination = $animal->vaccinations()->create($data);
 
         return redirect()
             ->route('vaccinations.index', $animal)
@@ -58,11 +61,9 @@ class VaccinationController extends Controller
     /** Retirer une ligne saisie par erreur (US-26). */
     public function destroy(Request $request, Vaccination $vaccination): RedirectResponse
     {
-        abort_unless(
-            $this->canManage($request->user()),
-            403,
-            'Seul un vétérinaire peut modifier le carnet de vaccination.'
-        );
+        if (! $this->canManage($request->user())) {
+            abort(403, 'Seul un vétérinaire peut modifier le carnet de vaccination.');
+        }
 
         $animal = $vaccination->animal;
         $name = $vaccination->vaccine_name;
@@ -77,6 +78,10 @@ class VaccinationController extends Controller
     /** Epic 8 : le carnet se remplit côté cabinet, jamais côté propriétaire. */
     private function canManage(?User $user): bool
     {
-        return $user !== null && ($user->isVeterinarian() || $user->isAdmin());
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->isVeterinarian() || $user->isAdmin();
     }
 }
